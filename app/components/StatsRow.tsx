@@ -13,31 +13,23 @@ interface StatsRowProps {
 export default function StatsRow({ stats }: StatsRowProps) {
   return (
     <div
-      className="grid gap-px rounded-xl overflow-hidden"
+      className="grid gap-px overflow-hidden"
       style={{
         gridTemplateColumns: `repeat(${stats.length}, 1fr)`,
-        backgroundColor: '#1A1A2E',
+        backgroundColor: 'var(--dare-line)',
+        borderRadius: 12,
       }}
     >
       {stats.map((stat, i) => (
         <div
           key={i}
           className="flex flex-col items-center justify-center py-4 px-2"
-          style={{ backgroundColor: '#0D0D1A' }}
+          style={{ backgroundColor: 'var(--dare-surface)' }}
         >
-          <span
-            className="text-xl font-bold"
-            style={{
-              color: stat.color ?? '#6C63FF',
-              fontFamily: "'JetBrains Mono', monospace",
-            }}
-          >
+          <span className="font-nums text-2xl" style={{ color: stat.color ?? 'var(--dare-ink)' }}>
             {stat.value}
           </span>
-          <span
-            className="text-xs mt-1 text-center"
-            style={{ color: '#8888AA', fontFamily: "'JetBrains Mono', monospace" }}
-          >
+          <span className="text-xs mt-1 text-center dare-muted">
             {stat.label}
           </span>
         </div>

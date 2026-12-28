@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { Suspense } from 'react'
+import Wordmark from '@/app/components/Wordmark'
 
 function MockCheckout() {
   const params = useSearchParams()
@@ -28,13 +29,14 @@ function MockCheckout() {
   }
 
   return (
-    <main className="dare-page flex items-center justify-center px-4">
-      <div className="dare-card max-w-sm w-full p-6">
-        <p className="dare-kicker mb-2">Local checkout</p>
-        <h1 className="font-display text-3xl mb-3" style={{ color: '#fff' }}>Confirm payment</h1>
-        <p className="text-sm mb-4" style={{ color: '#c4bdd6' }}>No card is charged on this local path.</p>
-        {error && <p className="text-sm mb-3" style={{ color: '#ffb4bc' }}>{error}</p>}
-        <button type="button" onClick={pay} disabled={busy || !sessionId} className="dare-btn w-full py-3 disabled:opacity-40">
+    <main className="dare-page px-5 py-10">
+      <div className="dare-card max-w-sm w-full mx-auto p-6">
+        <Wordmark />
+        <p className="dare-kicker mt-5 mb-2">Local checkout</p>
+        <h1 className="dare-page-h1 mb-3">Confirm payment</h1>
+        <p className="text-sm mb-4 dare-muted">No card is charged on this local path.</p>
+        {error && <p className="text-sm mb-3 dare-error">{error}</p>}
+        <button type="button" onClick={pay} disabled={busy || !sessionId} className="dare-btn w-full disabled:opacity-40">
           {busy ? 'Paying…' : 'Confirm'}
         </button>
       </div>

@@ -5,7 +5,12 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import GoogleButton from '@/app/components/GoogleButton'
+import Wordmark from '@/app/components/Wordmark'
 import { safeNextPath } from '@/lib/dare/auth-google'
+
+function inviteBounty(next: string) {
+  return next.includes('/dare/') && next.includes('/invite')
+}
 
 function SignupForm() {
   const router = useRouter()
@@ -48,7 +53,6 @@ function SignupForm() {
     }
 
     if (data.user) {
-      // Best-effort insert — ignore RLS/conflict errors, auth is what matters
       try {
         await supabase.from('users').insert({
           id: data.user.id,
@@ -70,45 +74,43 @@ function SignupForm() {
   }
 
   return (
-    <main className="dare-page flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <Link href="/" className="dare-hero-mark mx-auto mb-4" aria-hidden>D</Link>
-          <h1 className="font-display text-5xl font-extrabold" style={{ color: '#fff' }}>DARE</h1>
-          <p className="mt-2 text-sm" style={{ color: '#c4bdd6' }}>Dare a friend for a good cause. 18+ only.</p>
-        </div>
-        <div className="dare-card p-6">
-          <h2 className="font-display text-2xl mb-5" style={{ color: '#fff' }}>Create Account</h2>
-          <GoogleButton next={next} />
-          <p className="text-xs text-center mb-4" style={{ color: '#c4bdd6' }}>or create an account with email</p>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div>
-              <label htmlFor="signup-username" className="dare-kicker block mb-1.5">Username</label>
-              <input id="signup-username" type="text" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))} required placeholder="yourname" className="dare-input" />
-            </div>
-            <div>
-              <label htmlFor="signup-email" className="dare-kicker block mb-1.5">Email</label>
-              <input id="signup-email" type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com" className="dare-input" />
-            </div>
-            <div>
-              <label htmlFor="signup-password" className="dare-kicker block mb-1.5">Password</label>
-              <input id="signup-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="min. 6 characters" className="dare-input" />
-            </div>
-            <div>
-              <label htmlFor="signup-dob" className="dare-kicker block mb-1.5">Date of birth</label>
-              <input id="signup-dob" type="date" value={dob} onChange={e => setDob(e.target.value)} required className="dare-input" />
-            </div>
-            <label className="flex items-start gap-2 text-sm" style={{ color: '#e7e2f4' }}>
-              <input type="checkbox" checked={ageOk} onChange={e => setAgeOk(e.target.checked)} className="mt-1" />
-              I confirm I am 18 or older.
-            </label>
-            {error && <p className="text-sm px-3 py-2 rounded-xl" role="alert" style={{ color: '#ffb4bc', background: 'rgba(255,71,87,0.12)' }}>{error}</p>}
-            <button type="submit" disabled={loading} className="dare-btn w-full py-3 text-sm">{loading ? 'Creating account...' : 'Create Account'}</button>
-          </form>
-        </div>
-        <p className="text-center mt-5 text-sm" style={{ color: '#c4bdd6' }}>
+    <main className="dare-page px-5 py-8">
+      <div className="w-full max-w-sm mx-auto">
+        <Wordmark />
+        {inviteBounty(next) && (
+          <p className="dare-card mt-5 p-3 text-sm">Sign in to accept this dare · Doer pays CHF 0</p>
+        )}
+        <h1 className="dare-page-h1 mt-6 mb-2">Start a dare.</h1>
+        <p className="dare-muted text-sm mb-6">18+ only. The doer never pays.</p>
+        <GoogleButton next={next} />
+        <p className="text-sm dare-muted mb-4">or create an account with email</p>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div>
+            <label htmlFor="signup-username" className="block mb-1.5 text-sm font-semibold">Username</label>
+            <input id="signup-username" type="text" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/\s/g, ''))} required placeholder="yourname" className="dare-input" />
+          </div>
+          <div>
+            <label htmlFor="signup-email" className="block mb-1.5 text-sm font-semibold">Email</label>
+            <input id="signup-email" type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="you@example.com" className="dare-input" />
+          </div>
+          <div>
+            <label htmlFor="signup-password" className="block mb-1.5 text-sm font-semibold">Password</label>
+            <input id="signup-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="min. 6 characters" className="dare-input" />
+          </div>
+          <div>
+            <label htmlFor="signup-dob" className="block mb-1.5 text-sm font-semibold">Date of birth</label>
+            <input id="signup-dob" type="date" value={dob} onChange={e => setDob(e.target.value)} required className="dare-input" />
+          </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={ageOk} onChange={e => setAgeOk(e.target.checked)} className="mt-1" />
+            I confirm I am 18 or older.
+          </label>
+          {error && <p className="text-sm dare-error" role="alert">{error}</p>}
+          <button type="submit" disabled={loading} className="dare-btn w-full">{loading ? 'Creating account...' : 'Create account'}</button>
+        </form>
+        <p className="mt-5 text-sm dare-muted">
           Already have an account?{' '}
-          <Link href={`/login?next=${encodeURIComponent(next)}`} className="underline" style={{ color: '#d7d1ff' }}>Sign in</Link>
+          <Link href={`/login?next=${encodeURIComponent(next)}`} className="dare-link">Sign in</Link>
         </p>
       </div>
     </main>

@@ -73,11 +73,8 @@ export default function AuthGuard({ children, showNav = true }: AuthGuardProps) 
     return (
       <div className="dare-page flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-12 h-12 rounded-full border-2 border-t-transparent animate-spin"
-            style={{ borderColor: '#8b7cff', borderTopColor: 'transparent' }}
-          />
-          <span className="dare-kicker">Loading</span>
+          <div className="dare-spinner" />
+          <span className="dare-muted text-sm">Loading</span>
         </div>
       </div>
     )
@@ -86,7 +83,7 @@ export default function AuthGuard({ children, showNav = true }: AuthGuardProps) 
   return (
     <>
       {showNav && <Navbar username={username} isAdmin={isAdmin} />}
-      {children}
+      <div className={showNav ? 'dare-has-tabs' : undefined}>{children}</div>
     </>
   )
 }

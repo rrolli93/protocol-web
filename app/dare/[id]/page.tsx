@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import AuthGuard from '@/app/components/AuthGuard'
-import { dareProgress } from '@/lib/dare/present'
+import StatusTag from '@/app/components/StatusTag'
+import { formatChfAmount, formatCountdown } from '@/lib/dare/ui'
 
 export default function DarePage() {
   const params = useParams<{ id: string }>()
@@ -13,6 +14,8 @@ export default function DarePage() {
   const [message, setMessage] = useState('')
   const [reason, setReason] = useState('')
   const [report, setReport] = useState('')
+  const [more, setMore] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
 
   async function load() {
     const response = await fetch(`/api/dares/${id}`)
@@ -24,6 +27,8 @@ export default function DarePage() {
   useEffect(() => {
     if (!id) return
     load()
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
   }, [id])
 
   async function dispute() {
@@ -75,86 +80,86 @@ export default function DarePage() {
 
   const viewer = dare.viewer as { isDoer: boolean; isFunder: boolean; isAdmin: boolean }
   const proofs = (dare.proofs as Array<Record<string, unknown>>) ?? []
-  const progress = dareProgress(String(dare.status))
-  const deadline = new Date(String(dare.deadlineAt ?? ''))
-  const deadlineLabel = Number.isNaN(deadline.getTime()) ? '—' : deadline.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-  const bountyLabel = Number(dare.bountyCents) ? `CHF ${(Number(dare.bountyCents) / 100).toFixed(0)}` : 'Open'
+  const bountyLabel = formatChfAmount(Number(dare.bountyCents ?? 0))
   const verified = dare.status === 'completed' || dare.status === 'paid_out'
 
   return (
     <AuthGuard>
-      <div className="dare-page">
-        <div className="max-w-lg mx-auto px-4 py-8">
-          <p className="dare-kicker">{String(dare.mode)} · {String(dare.category ?? 'dare')}</p>
-          <h1 className="font-display text-4xl mt-2 mb-3" style={{ color: '#fff' }}>{String(dare.title)}</h1>
-          <p className="text-sm mb-5" style={{ color: '#c4bdd6' }}>{String(dare.rules)}</p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
-            {[
-              ['Bounty', bountyLabel],
-              ['Deadline', deadlineLabel],
-              ['Funders', String(dare.capturedFunderCount ?? 0)],
-              ['Progress', `${progress}%`],
-            ].map(([label, value]) => (
-              <div key={label} className="dare-card p-3">
-                <p className="text-[11px] uppercase tracking-wider" style={{ color: '#9d96b4' }}>{label}</p>
-                <p className="text-sm mt-1 font-medium" style={{ color: '#fff' }}>{value}</p>
-              </div>
-            ))}
-          </div>
-          <div className="dare-bar mb-5" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Dare progress">
-            <span style={{ width: `${progress}%` }} />
-          </div>
+      <div className="dare-page pb-28">
+        <div className="dare-shell-narrow py-6">
+          <article className="dare-ticket p-5 mb-5">
+            <div className="flex items-center justify-between gap-2">
+              <StatusTag status={String(dare.status)} />
+              <span className="font-nums">{formatCountdown(String(dare.deadlineAt ?? ''), now)}</span>
+            </div>
+            <h1 className="dare-card-title mt-4">{String(dare.title)}</h1>
+            <p className="dare-bounty mt-3">{bountyLabel}</p>
+            <p className="text-sm mt-3">{String(dare.rules)}</p>
+            <div className="dare-perforation" aria-hidden>
+              <span className="dare-notch-left" />
+              <span className="dare-notch-right" />
+            </div>
+            <p className="text-sm dare-muted">{Number(dare.capturedFunderCount ?? 0)} funders</p>
+          </article>
           {dare.status === 'in_review' && (
-            <p className="text-sm mb-4" style={{ color: '#7dffe0' }}>Proof is in review. A person checks paid video claims, usually within a day.</p>
+            <p className="text-sm mb-4 dare-ok">Proof is in review. A person checks paid video claims, usually within a day.</p>
           )}
           {verified && (
-            <p className="text-sm mb-4" style={{ color: '#7dffe0' }}>Verified proof. {dare.status === 'paid_out' ? 'The doer was paid.' : 'Settlement follows the dispute window.'}</p>
+            <p className="text-sm mb-4 dare-ok">Verified proof. {dare.status === 'paid_out' ? 'The doer was paid.' : 'Settlement follows the dispute window.'}</p>
           )}
-          {message && <p className="text-sm mb-3" style={{ color: '#ffb087' }}>{message}</p>}
-          <div className="flex flex-col gap-2 mb-6">
-            {viewer.isDoer && dare.status === 'accepted' && (
-              <Link href={`/dare/${id}/proof`} className="dare-btn w-full py-3">Record proof</Link>
-            )}
-            {viewer.isDoer && verified && dare.mode === 'funded' && (
-              <button type="button" onClick={connect} className="dare-btn-ghost w-full py-3">Set up payout</button>
-            )}
-            {verified && (
-              <button type="button" onClick={shareWin} className="dare-btn-mint w-full py-3">Share your win</button>
-            )}
-            {viewer.isFunder && dare.status === 'completed' && (
-              <div className="dare-card p-3">
-                <textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why should this be reviewed?" className="dare-input w-full mb-2" />
-                <button type="button" onClick={dispute} className="dare-btn-ghost w-full py-2 text-sm" style={{ color: '#ffb4bc' }}>Dispute within the window</button>
-              </div>
-            )}
-            {viewer.isAdmin && <Link href="/review" className="dare-btn-ghost w-full py-3 text-sm text-center">Open review queue</Link>}
-            <div className="dare-card p-3">
-              <label className="dare-kicker" htmlFor="report-reason">Report</label>
-              <textarea id="report-reason" value={report} onChange={(event) => setReport(event.target.value)} placeholder="What is wrong with this dare?" className="dare-input w-full mb-2 mt-2" />
-              <button type="button" onClick={async () => {
-                const response = await fetch(`/api/dares/${id}/report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason: report }) })
-                const body = await response.json()
-                setMessage(response.ok ? 'Report received.' : (body.error ?? 'Could not report'))
-              }} className="dare-btn-ghost w-full py-2 text-sm">Report</button>
-            </div>
-            <Link href={`/dare/${id}/invite`} className="text-center text-sm py-2" style={{ color: '#d7d1ff' }}>Share invite</Link>
-          </div>
+          {message && <p className="text-sm mb-3 dare-error">{message}</p>}
           {proofs.length > 0 && (
-            <div className="dare-card p-4">
-              <h2 className="dare-kicker mb-2">Proof</h2>
+            <div className="dare-card p-4 mb-4">
+              <h2 className="font-display text-2xl uppercase mb-2">Proof</h2>
               {proofs.map((proof) => (
-                <div key={String(proof.id)} className="text-sm mb-2" style={{ color: '#fff' }}>
+                <div key={String(proof.id)} className="text-sm mb-2">
                   <p>{String(proof.reviewStatus)} · verified proof</p>
-                  {proof.aiRationale ? <p className="text-xs mt-1" style={{ color: '#c4bdd6' }}>{String(proof.aiRationale)}</p> : null}
-                  <video className="mt-2 w-full rounded-lg aspect-[9/16] object-cover bg-black" controls playsInline src={`/api/proofs/${proof.id}/media`} />
+                  {proof.aiRationale ? <p className="text-xs mt-1 dare-muted">{String(proof.aiRationale)}</p> : null}
+                  <video className="mt-2 w-full object-cover bg-[var(--dare-cinema)] aspect-[9/16]" style={{ borderRadius: 12 }} controls playsInline src={`/api/proofs/${proof.id}/media`} />
                   {viewer.isDoer && verified && (
-                    <button type="button" onClick={() => publishReplay(String(proof.id), proof.isPublic !== true)} className="dare-btn-ghost w-full py-2 text-sm mt-2">
+                    <button type="button" onClick={() => publishReplay(String(proof.id), proof.isPublic !== true)} className="dare-btn-ghost w-full mt-2">
                       {proof.isPublic === true ? 'Make replay private' : 'Publish public replay'}
                     </button>
                   )}
                 </div>
               ))}
             </div>
+          )}
+          <button type="button" className="dare-btn-ghost w-full mb-3" onClick={() => setMore((open) => !open)} aria-expanded={more}>
+            ••• More
+          </button>
+          {more && (
+            <div className="dare-card p-4 mb-4 flex flex-col gap-3">
+              {viewer.isFunder && dare.status === 'completed' && (
+                <div>
+                  <textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why should this be reviewed?" className="dare-input w-full mb-2" />
+                  <button type="button" onClick={dispute} className="dare-btn-ghost w-full dare-error">Dispute within the window</button>
+                </div>
+              )}
+              {viewer.isAdmin && <Link href="/review" className="dare-btn-ghost w-full">Open review queue</Link>}
+              <label className="text-sm font-semibold" htmlFor="report-reason">Report</label>
+              <textarea id="report-reason" value={report} onChange={(event) => setReport(event.target.value)} placeholder="What is wrong with this dare?" className="dare-input w-full" />
+              <button type="button" onClick={async () => {
+                const response = await fetch(`/api/dares/${id}/report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason: report }) })
+                const body = await response.json()
+                setMessage(response.ok ? 'Report received.' : (body.error ?? 'Could not report'))
+              }} className="dare-btn-ghost w-full">Report</button>
+              <Link href={`/dare/${id}/invite`} className="dare-link text-center">Share invite</Link>
+            </div>
+          )}
+        </div>
+        <div className="dare-dock">
+          {viewer.isDoer && dare.status === 'accepted' && (
+            <Link href={`/dare/${id}/proof`} className="dare-btn w-full">Record proof</Link>
+          )}
+          {viewer.isDoer && verified && dare.mode === 'funded' && (
+            <button type="button" onClick={connect} className="dare-btn-ghost w-full">Set up payout</button>
+          )}
+          {verified && (
+            <button type="button" onClick={shareWin} className="dare-btn w-full">Share your win</button>
+          )}
+          {!(viewer.isDoer && dare.status === 'accepted') && !verified && (
+            <Link href={`/dare/${id}/invite`} className="dare-btn w-full">Share invite</Link>
           )}
         </div>
       </div>

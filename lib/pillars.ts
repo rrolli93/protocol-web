@@ -27,7 +27,7 @@ export const PILLARS: Pillar[] = [
     key: 'run',
     label: 'Run',
     emoji: '🏃',
-    color: '#00FF87',
+    color: '#00A859',
     dataSource: ['strava', 'healthkit', 'health_connect', 'garmin', 'polar'],
     templates: [
       {
@@ -68,7 +68,7 @@ export const PILLARS: Pillar[] = [
     key: 'fast',
     label: 'Fast',
     emoji: '⚡',
-    color: '#6C63FF',
+    color: '#FF3B1D',
     dataSource: ['manual', 'healthkit'],
     templates: [
       {
@@ -93,7 +93,7 @@ export const PILLARS: Pillar[] = [
     key: 'sleep',
     label: 'Sleep',
     emoji: '😴',
-    color: '#9B8DFF',
+    color: '#111110',
     dataSource: ['healthkit', 'health_connect', 'oura', 'whoop'],
     templates: [
       {

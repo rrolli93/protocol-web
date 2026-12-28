@@ -50,38 +50,38 @@ function ProfilePageInner() {
   return (
     <AuthGuard>
       <div className="dare-page">
-        <div className="max-w-2xl mx-auto px-4 py-8">
+        <div className="dare-shell-narrow py-8">
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: '#8b7cff', borderTopColor: 'transparent' }} />
+              <div className="dare-spinner" />
             </div>
           ) : (
             <>
               <div className="flex flex-col items-center mb-8">
-                <div className="dare-hero-mark w-20 h-20 text-2xl mb-4" style={{ width: 84, height: 84, borderRadius: 28, fontSize: 28 }}>
+                <div className="w-20 h-20 mb-4 grid place-items-center font-display text-3xl" style={{ background: 'var(--dare-ink)', color: '#fff', borderRadius: 12 }}>
                   {initials}
                 </div>
-                <h1 className="font-display text-3xl" style={{ color: '#fff' }}>{displayName}</h1>
-                <p className="text-sm mt-1" style={{ color: '#c4bdd6' }}>@{handle}</p>
+                <h1 className="dare-page-h1">{displayName}</h1>
+                <p className="text-sm mt-1 dare-muted">@{handle}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-2 mb-6">
                 <div className="dare-card p-4 text-center">
-                  <p className="dare-kicker">Dares</p>
-                  <p className="font-display text-3xl mt-1" style={{ color: '#fff' }}>{ownDares.length}</p>
+                  <p className="text-sm dare-muted">Dares</p>
+                  <p className="font-nums text-4xl mt-1">{ownDares.length}</p>
                 </div>
                 <div className="dare-card p-4 text-center">
-                  <p className="dare-kicker">Verified</p>
-                  <p className="font-display text-3xl mt-1" style={{ color: '#7dffe0' }}>{doneCount}</p>
+                  <p className="text-sm dare-muted">Verified</p>
+                  <p className="font-nums text-4xl mt-1" style={{ color: 'var(--dare-won)' }}>{doneCount}</p>
                 </div>
               </div>
 
               <div className="mb-8">
-                <h2 className="dare-kicker mb-3">Your dares</h2>
+                <h2 className="font-display text-3xl uppercase mb-3">Your dares</h2>
                 {ownDares.length === 0 ? (
                   <div className="dare-card dare-empty">
-                    <h3 className="font-display text-2xl" style={{ color: '#fff' }}>No dares yet.</h3>
-                    <p className="text-sm mt-2" style={{ color: '#c4bdd6' }}>Dare a friend. The doer never pays.</p>
+                    <h3 className="font-display text-2xl uppercase">No dares yet.</h3>
+                    <p className="text-sm mt-2 dare-muted">Dare a friend. The doer never pays.</p>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-3">
@@ -91,29 +91,29 @@ function ProfilePageInner() {
               </div>
 
               <div className="dare-card p-4 mb-6">
-                <h2 className="dare-kicker mb-3">Connections</h2>
-                {ouraParam === 'connected' && <p className="text-sm mb-3" style={{ color: '#7dffe0' }}>Oura connected.</p>}
-                {ouraParam === 'error' && <p className="text-sm mb-3" style={{ color: '#ffb4bc' }}>Oura connection failed. Try again.</p>}
-                {stravaParam === 'connected' && <p className="text-sm mb-3" style={{ color: '#7dffe0' }}>Strava connected.</p>}
-                {stravaParam === 'error' && <p className="text-sm mb-3" style={{ color: '#ffb4bc' }}>Strava connection failed. Try again.</p>}
+                <h2 className="font-display text-2xl uppercase mb-3">Connections</h2>
+                {ouraParam === 'connected' && <p className="text-sm mb-3 dare-ok">Oura connected.</p>}
+                {ouraParam === 'error' && <p className="text-sm mb-3 dare-error">Oura connection failed. Try again.</p>}
+                {stravaParam === 'connected' && <p className="text-sm mb-3 dare-ok">Strava connected.</p>}
+                {stravaParam === 'error' && <p className="text-sm mb-3 dare-error">Strava connection failed. Try again.</p>}
                 <div className="flex items-center justify-between py-2">
                   <div>
-                    <p className="text-sm font-medium" style={{ color: '#fff' }}>Strava</p>
-                    <p className="text-xs" style={{ color: '#c4bdd6' }}>Optional. Outdoor activity stays off payment decisions until verification is signed off.</p>
+                    <p className="text-sm font-medium">Strava</p>
+                    <p className="text-xs dare-muted">Optional. Outdoor activity stays off payment decisions until verification is signed off.</p>
                   </div>
-                  <a href="/api/strava/start" className="dare-btn-ghost px-3 py-2 text-xs">Connect</a>
+                  <a href="/api/strava/start" className="dare-btn-ghost px-3" style={{ minHeight: 40 }}>Connect</a>
                 </div>
-                <div className="h-px my-2" style={{ background: 'rgba(255,255,255,0.08)' }} />
+                <div className="h-px my-2" style={{ background: 'var(--dare-line)' }} />
                 <div className="flex items-center justify-between py-2">
                   <div>
-                    <p className="text-sm font-medium" style={{ color: '#fff' }}>Oura</p>
-                    <p className="text-xs" style={{ color: '#c4bdd6' }}>Optional wellness connection. Not used to settle a dare.</p>
+                    <p className="text-sm font-medium">Oura</p>
+                    <p className="text-xs dare-muted">Optional wellness connection. Not used to settle a dare.</p>
                   </div>
-                  <a href="/api/oura/start" className="dare-btn-ghost px-3 py-2 text-xs">Connect</a>
+                  <a href="/api/oura/start" className="dare-btn-ghost px-3" style={{ minHeight: 40 }}>Connect</a>
                 </div>
               </div>
 
-              <button type="button" onClick={handleSignOut} className="dare-btn-ghost w-full py-3 text-sm">Sign Out</button>
+              <button type="button" onClick={handleSignOut} className="dare-btn-ghost w-full">Sign out</button>
             </>
           )}
         </div>

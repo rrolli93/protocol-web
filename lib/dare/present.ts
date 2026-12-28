@@ -35,6 +35,8 @@ export async function presentDare(dare: Dare, repo: DareRepo, viewer: User | nul
   const proofs = involved ? allProofs : []
   const charity = dare.charityId ? await repo.getCharity(dare.charityId) : null
   const publicProof = allProofs.find((proof) => proof.isPublic) ?? null
+  const creator = await repo.getUser(dare.creatorId)
+  const doer = dare.doerId ? await repo.getUser(dare.doerId) : null
   return {
     id: dare.id,
     title: dare.title,
@@ -49,7 +51,10 @@ export async function presentDare(dare: Dare, repo: DareRepo, viewer: User | nul
     failOutcome: dare.failOutcome,
     framing: dare.proofRequirements.framing,
     creatorId: dare.creatorId,
+    creatorHandle: creator?.handle ?? null,
+    creatorName: creator?.displayName ?? creator?.handle ?? null,
     doerId: dare.doerId,
+    doerHandle: doer?.handle ?? null,
     disputeWindowEndsAt: dare.disputeWindowEndsAt,
     codeWord: isDoer ? dare.codeWord : null,
     gesture: isDoer ? dare.gesture : null,

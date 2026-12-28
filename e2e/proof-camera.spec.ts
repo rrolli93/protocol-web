@@ -13,7 +13,7 @@ test('records proof with a fake camera and shows the code word', async ({ page }
   await expect(page.locator('video')).toBeVisible()
   await page.waitForTimeout(1200)
   await page.getByRole('button', { name: 'Stop' }).click()
-  await expect(page.getByRole('button', { name: 'Submit this clip' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Submit proof' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Retake' })).toBeVisible()
 })
 
@@ -25,7 +25,12 @@ test('share image is a PNG and the landing page explains the product', async ({ 
   expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a')
 
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Friends fund the challenge.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Put money on a friend.' })).toBeVisible()
+  await expect(page.getByText('EXAMPLE')).toBeVisible()
+  await page.getByRole('button', { name: '100 push-ups unbroken · CHF 30' }).click()
+  await expect(page.getByRole('heading', { name: '100 push-ups unbroken' })).toBeVisible()
+  await page.getByRole('button', { name: 'Won' }).click()
+  await expect(page.getByText('PAID CHF 30')).toBeVisible()
   await expect(page.getByText('I confirm I am 18 or older.')).toBeVisible()
   await page.goto(`/dare/${DARE_ID}/invite`)
   await expect(page.getByRole('heading', { name: '100 push-ups' })).toBeVisible()
@@ -35,14 +40,12 @@ test('share image is a PNG and the landing page explains the product', async ({ 
 test('demo Google sign-in returns to the dare invite after the profile step', async ({ page }) => {
   const invite = `/dare/${DARE_ID}/invite`
   await page.goto(`/signup?next=${encodeURIComponent(invite)}`)
-  await expect(page.getByRole('heading', { name: 'DARE' })).toBeVisible()
-  await expect(page.getByText('Dare a friend for a good cause. 18+ only.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Start a dare.' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Create Account' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Create account' })).toBeVisible()
 
   await page.goto(`/login?next=${encodeURIComponent(invite)}`)
-  await expect(page.getByRole('heading', { name: 'Sign In' })).toBeVisible()
-  await expect(page.getByText('Dare a friend for a good cause.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue with Google' }).click()
   await page.waitForURL(/\/(welcome|dare\/)/)
 

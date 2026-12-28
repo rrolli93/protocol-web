@@ -76,25 +76,25 @@ export default function CryptoRail({ dareId, escrowAddress }: { dareId: string; 
   }
 
   return (
-    <div className="rounded-xl border p-4 mb-4" style={{ borderColor: '#1A1A2E', backgroundColor: '#0D0D1A' }}>
-      <p className="text-xs mb-2" style={{ color: '#6C63FF', fontFamily: "'JetBrains Mono', monospace" }}>USDC ON BASE SEPOLIA</p>
-      <p className="text-sm mb-3" style={{ color: '#8888AA' }}>
+    <div className="dare-card p-4 mb-4">
+      <p className="dare-kicker mb-2">USDC ON BASE SEPOLIA</p>
+      <p className="text-sm mb-3 dare-muted">
         Optional rail. The funder deposits test USDC. The doer never deposits. Settlement is once, by the oracle. This UI will not send a mainnet transaction.
       </p>
-      <button onClick={connect} className="w-full py-3 rounded-xl mb-2 text-sm" style={{ backgroundColor: '#1A1A2E', color: '#ffffff' }}>
+      <button onClick={connect} className="dare-btn-ghost w-full mb-2">
         {account ? 'Wallet connected' : 'Connect wallet'}
       </button>
-      <label className="text-xs" style={{ color: '#8888AA' }}>USDC amount (testnet)</label>
-      <input value={usdc} onChange={(event) => setUsdc(event.target.value)} className="w-full mt-1 mb-2 px-3 py-2 rounded-lg text-sm" style={{ backgroundColor: '#0A0A0F', color: '#ffffff', border: '1px solid #1A1A2E' }} />
+      <label className="text-xs dare-muted">USDC amount (testnet)</label>
+      <input value={usdc} onChange={(event) => setUsdc(event.target.value)} className="dare-input mt-1 mb-2" />
       <div className="flex gap-2">
-        <button onClick={() => send('fund', BigInt(Math.round(Number(usdc) * 1_000_000)))} className="flex-1 py-3 rounded-xl text-sm" style={{ backgroundColor: '#00FF87', color: '#0A0A0F' }}>
+        <button onClick={() => send('fund', BigInt(Math.round(Number(usdc) * 1_000_000)))} className="dare-btn flex-1">
           Deposit USDC
         </button>
-        <button onClick={() => send('accept')} className="flex-1 py-3 rounded-xl text-sm" style={{ backgroundColor: '#6C63FF', color: '#ffffff' }}>
+        <button onClick={() => send('accept')} className="dare-btn-ghost flex-1">
           I am the doer
         </button>
       </div>
-      {message && <p className="text-xs mt-2" style={{ color: '#FF8C42' }}>{message}</p>}
+      {message && <p className="text-xs mt-2 dare-muted">{message}</p>}
     </div>
   )
 }

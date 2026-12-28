@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import Wordmark from '@/app/components/Wordmark'
 
 function SuccessInner() {
   const params = useSearchParams()
@@ -38,14 +39,15 @@ function SuccessInner() {
   }
 
   return (
-    <main className="dare-page flex items-center justify-center px-4">
-      <div className="dare-card text-center max-w-sm p-6">
-        <p className="dare-kicker">Bounty live</p>
-        <h1 className="font-display text-3xl mt-2 mb-3" style={{ color: '#fff' }}>Payment submitted</h1>
-        <p className="text-sm mb-6" style={{ color: '#c4bdd6' }}>{note}</p>
-        {dareId && <img alt="Bounty Live card" src={`/api/og?dare=${dareId}&format=story`} className="w-40 mx-auto rounded-2xl mb-4" />}
-        <button type="button" onClick={share} className="dare-btn-mint w-full py-3 mb-2" disabled={!dareId}>Share the dare</button>
-        <Link href={dareId ? `/dare/${dareId}/invite` : '/dashboard'} className="dare-btn-ghost w-full py-3 inline-block">Open the invite</Link>
+    <main className="dare-page px-5 py-10">
+      <div className="dare-ticket max-w-sm mx-auto p-6 text-center">
+        <Wordmark />
+        <p className="dare-kicker mt-5">Bounty live</p>
+        <h1 className="dare-page-h1 mt-3 mb-3">Payment submitted</h1>
+        <p className="text-sm mb-6 dare-muted">{note}</p>
+        {dareId && <img alt="Bounty Live card" src={`/api/og?dare=${dareId}&format=story`} className="w-40 mx-auto mb-4" style={{ borderRadius: 12 }} />}
+        <button type="button" onClick={share} className="dare-btn w-full mb-2" disabled={!dareId}>Share the dare</button>
+        <Link href={dareId ? `/dare/${dareId}/invite` : '/dashboard'} className="dare-btn-ghost w-full">Open the invite</Link>
       </div>
     </main>
   )

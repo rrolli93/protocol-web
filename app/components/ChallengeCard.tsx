@@ -19,25 +19,19 @@ export default function ChallengeCard({ challenge, showJoin, onJoin, compact }: 
   const participants = challenge.participants_count ?? 0
 
   return (
-    <div
-      className="card-hover rounded-xl p-4 flex flex-col gap-3"
-      style={{ backgroundColor: '#0D0D1A', border: '1px solid #1A1A2E' }}
-    >
+    <div className="dare-card p-4 flex flex-col gap-3">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-2xl shrink-0">{emoji}</span>
           <div className="min-w-0">
             <Link href={`/challenge/${challenge.id}`}>
-              <h3
-                className="font-semibold text-sm leading-tight truncate hover:text-purple-400 transition-colors"
-                style={{ color: '#ffffff', fontFamily: "'JetBrains Mono', monospace" }}
-              >
+              <h3 className="font-display text-xl uppercase truncate">
                 {challenge.title}
               </h3>
             </Link>
             {!compact && challenge.description && (
-              <p className="text-xs mt-0.5 truncate" style={{ color: '#8888AA' }}>
+              <p className="text-xs mt-0.5 truncate dare-muted">
                 {challenge.description}
               </p>
             )}
@@ -47,17 +41,11 @@ export default function ChallengeCard({ challenge, showJoin, onJoin, compact }: 
       </div>
 
       {/* Stats */}
-      <div className="flex items-center gap-3 text-xs" style={{ color: '#8888AA', fontFamily: "'JetBrains Mono', monospace" }}>
-        <span>
-          <span style={{ color: '#6C63FF' }}>👥</span> {participants}
-        </span>
-        <span>
-          <span style={{ color: '#8888AA' }}>Parked</span>
-        </span>
+      <div className="flex items-center gap-3 text-xs dare-muted">
+        <span>{participants} in</span>
+        <span>Parked</span>
         {challenge.days_left !== undefined && (
-          <span>
-            <span style={{ color: '#FF8C42' }}>⏳</span> {challenge.days_left}d left
-          </span>
+          <span>{challenge.days_left}d left</span>
         )}
       </div>
 
@@ -68,12 +56,7 @@ export default function ChallengeCard({ challenge, showJoin, onJoin, compact }: 
       {showJoin && onJoin && (
         <button
           onClick={() => onJoin(challenge.id)}
-          className="w-full py-2 rounded-lg text-sm font-semibold transition-all hover:opacity-90 active:scale-95"
-          style={{
-            backgroundColor: '#6C63FF',
-            color: '#ffffff',
-            fontFamily: "'JetBrains Mono', monospace",
-          }}
+          className="dare-btn w-full"
         >
           Join Challenge
         </button>
