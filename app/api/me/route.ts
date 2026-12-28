@@ -46,6 +46,7 @@ export async function PATCH(request: Request) {
   }
   const handle = (body.handle ?? user.handle).trim().toLowerCase().replace(/\s/g, '')
   if (handle.length < 3) return json({ error: 'Handle must be at least 3 characters' }, 400)
+  const stored = await getRepo().getUser(user.id)
   const next = {
     ...user,
     handle,
@@ -53,10 +54,11 @@ export async function PATCH(request: Request) {
     dob: dob ?? null,
     ageConfirmed: ageConfirmed && isAtLeast18(dob),
     country: body.country ?? user.country,
-    isAdmin: user.isAdmin,
-    payoutsEnabled: user.payoutsEnabled,
-    stripeAccountId: user.stripeAccountId,
+    isAdmin: stored?.isAdmin === true,
+    payoutsEnabled: stored?.payoutsEnabled ?? user.payoutsEnabled,
+    stripeAccountId: stored?.stripeAccountId ?? user.stripeAccountId,
+    email: stored?.email || user.email,
   }
-  await getRepo().upsertUser(next)
-  return json({ user: next })
+  const saved = await getRepo().upsertUser(next)
+  return json({ user: { ...saved, isAdmin: user.isAdmin } })
 }

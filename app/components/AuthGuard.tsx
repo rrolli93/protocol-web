@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { createClient, UserProfile } from '@/lib/supabase'
+import { usePathname, useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase'
 import Navbar from './Navbar'
 
 interface AuthGuardProps {
@@ -12,40 +12,38 @@ interface AuthGuardProps {
 
 export default function AuthGuard({ children, showNav = true }: AuthGuardProps) {
   const router = useRouter()
+  const pathname = usePathname()
   const [loading, setLoading] = useState(true)
   const [username, setUsername] = useState<string>()
+  const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {
-    const supabase = createClient()
+    const next = `${pathname}${typeof window === 'undefined' ? '' : window.location.search}`
 
     async function checkAuth() {
       const me = await fetch('/api/me')
       if (me.ok) {
         const body = await me.json()
         setUsername(body.user?.handle)
+        setIsAdmin(body.user?.isAdmin === true)
         setLoading(false)
         return true
       }
 
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        router.replace('/login')
+      const config = await fetch('/api/config').then((response) => response.json()).catch(() => null)
+      if (config?.devStore || !config?.supabase) {
+        router.replace(`/login?next=${encodeURIComponent(next)}`)
         return
       }
 
-      // Fetch user profile
-      const { data: profile } = await supabase
-        .from('users')
-        .select('username')
-        .eq('id', session.user.id)
-        .single()
-
-      if (profile) {
-        setUsername((profile as UserProfile).username)
-      } else {
-        setUsername(session.user.email?.split('@')[0])
+      const supabase = createClient()
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        router.replace(`/login?next=${encodeURIComponent(next)}`)
+        return
       }
 
+      setUsername(session.user.email?.split('@')[0])
       setLoading(false)
       return false
     }
@@ -54,17 +52,22 @@ export default function AuthGuard({ children, showNav = true }: AuthGuardProps) 
     let cancelled = false
     checkAuth().then((demoSession) => {
       if (cancelled || demoSession) return
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (!session) router.replace('/login')
-      })
-      unsubscribe = () => subscription.unsubscribe()
+      try {
+        const supabase = createClient()
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+          if (!session) router.replace(`/login?next=${encodeURIComponent(next)}`)
+        })
+        unsubscribe = () => subscription.unsubscribe()
+      } catch {
+        router.replace(`/login?next=${encodeURIComponent(next)}`)
+      }
     })
 
     return () => {
       cancelled = true
       unsubscribe()
     }
-  }, [router])
+  }, [pathname, router])
 
   if (loading) {
     return (
@@ -72,11 +75,9 @@ export default function AuthGuard({ children, showNav = true }: AuthGuardProps) 
         <div className="flex flex-col items-center gap-4">
           <div
             className="w-12 h-12 rounded-full border-2 border-t-transparent animate-spin"
-            style={{ borderColor: '#6C63FF', borderTopColor: 'transparent' }}
+            style={{ borderColor: '#8b7cff', borderTopColor: 'transparent' }}
           />
-          <span style={{ color: '#8888AA', fontFamily: "'JetBrains Mono', monospace", fontSize: '0.875rem' }}>
-            Loading...
-          </span>
+          <span className="dare-kicker">Loading</span>
         </div>
       </div>
     )
@@ -84,7 +85,7 @@ export default function AuthGuard({ children, showNav = true }: AuthGuardProps) 
 
   return (
     <>
-      {showNav && <Navbar username={username} />}
+      {showNav && <Navbar username={username} isAdmin={isAdmin} />}
       {children}
     </>
   )

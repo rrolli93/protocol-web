@@ -13,7 +13,8 @@ test('records proof with a fake camera and shows the code word', async ({ page }
   await expect(page.locator('video')).toBeVisible()
   await page.waitForTimeout(1200)
   await page.getByRole('button', { name: 'Stop' }).click()
-  await expect(page.getByRole('button', { name: 'Upload this clip' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Submit this clip' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Retake' })).toBeVisible()
 })
 
 test('share image is a PNG and the landing page explains the product', async ({ page }) => {

@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const user = await requireUser()
   if (!isUser(user)) return user
   if (!limit(`checkout:${user.id}`)) return json({ error: 'Too many checkout attempts' }, 429)
-  const body = await request.json().catch(() => ({})) as { dareId?: string; amountCents?: number; failOutcome?: FailOutcome }
+  const body = await request.json().catch(() => ({})) as { dareId?: string; amountCents?: number; failOutcome?: FailOutcome; ageConfirmed?: boolean }
   if (!body.dareId || !Number.isInteger(body.amountCents)) return json({ error: 'dareId and amountCents are required' }, 400)
   let stripe
   try {
@@ -28,6 +28,7 @@ export async function POST(request: Request) {
     paidMode: paidModeEnabled(),
     simulated: simulatedPayments(),
     failOutcome: body.failOutcome,
+    ageAttested: body.ageConfirmed === true,
     successUrl: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
     cancelUrl: `${origin}/checkout/cancel?dare=${body.dareId}`,
   }, getRepo(), stripe)

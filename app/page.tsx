@@ -57,7 +57,7 @@ export default function LandingPage() {
             {[
               ['01', 'Fund', 'A friend pays a bounty. The doer never pays.'],
               ['02', 'Prove', 'One continuous video, with a code word shown at the start.'],
-              ['03', 'Review', 'An AI check, then a person when it is unsure.'],
+              ['03', 'Review', 'Verified proof. A person reviews paid video claims.'],
               ['04', 'Settle', 'Done pays the doer. Missed refunds the funder, or goes to charity if they chose that.'],
             ].map(([step, title, copy]) => (
               <li key={step} className="flex gap-4">
@@ -89,7 +89,7 @@ export default function LandingPage() {
         <form onSubmit={join} className="dare-card p-5 md:p-6">
           <h2 className="font-display text-2xl mb-1" style={{ color: '#fff' }}>Early access</h2>
           <p className="text-sm mb-4" style={{ color: '#c4bdd6' }}>
-            18+ only. The service fee is shown before anyone pays. Paid mode stays off until a Stripe test key is enabled.
+            18+ only. The service fee is shown before anyone pays. Public beta starts with free verified challenges.
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
             <label className="sr-only" htmlFor="waitlist-email">Email</label>

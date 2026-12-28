@@ -8,6 +8,7 @@ import DareCard, { type DareCardData } from '@/app/components/DareCard'
 export default function DashboardPage() {
   const [handle, setHandle] = useState('friend')
   const [dares, setDares] = useState<DareCardData[]>([])
+  const [notes, setNotes] = useState<Array<{ id: string; title: string; body: string; dareId: string | null }>>([])
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -20,6 +21,11 @@ export default function DashboardPage() {
       setHandle(body.user?.handle ?? 'friend')
       setDares(body.dares ?? [])
     }).catch(() => setError('Could not load dares.'))
+    fetch('/api/notifications').then(async (response) => {
+      if (!response.ok) return
+      const body = await response.json()
+      setNotes(body.notifications ?? [])
+    }).catch(() => {})
   }, [])
 
   return (
@@ -35,6 +41,17 @@ export default function DashboardPage() {
             <Link href="/create" className="dare-btn px-4 py-2 text-sm shrink-0">Create</Link>
           </div>
           {error && <p className="text-sm mb-4" style={{ color: '#ffb087' }}>{error}</p>}
+          {notes.length > 0 && (
+            <div className="dare-card p-4 mb-5">
+              <p className="dare-kicker mb-2">Notifications</p>
+              {notes.slice(0, 5).map((note) => (
+                <div key={note.id} className="mb-2">
+                  <p className="text-sm" style={{ color: '#fff' }}>{note.title}</p>
+                  <p className="text-xs" style={{ color: '#c4bdd6' }}>{note.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
           {dares.length === 0 && !error && (
             <div className="dare-card dare-empty">
               <div className="dare-orb" aria-hidden />

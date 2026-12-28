@@ -122,6 +122,8 @@ function proofFrom(row: Row): Proof {
     reviewedAt: text(row, 'reviewed_at'),
     repCount: row.rep_count == null ? null : Number(row.rep_count),
     cutDetected: row.cut_detected == null ? null : row.cut_detected === true,
+    mimeType: text(row, 'mime_type') ?? 'video/webm',
+    isPublic: bool(row, 'is_public'),
   }
 }
 
@@ -153,6 +155,7 @@ export function createSupabaseDareRepo(client: SupabaseClient = adminClient()): 
       return data ? userFrom(data as Row) : null
     },
     async upsertUser(user) {
+      const existing = await this.getUser(user.id)
       const { error } = await db.from('users').upsert({
         id: user.id,
         username: user.handle,
@@ -161,14 +164,14 @@ export function createSupabaseDareRepo(client: SupabaseClient = adminClient()): 
         email: user.email,
         avatar_url: user.avatarUrl,
         country: user.country,
-        stripe_account_id: user.stripeAccountId,
-        payouts_enabled: user.payoutsEnabled,
+        stripe_account_id: existing?.stripeAccountId ?? user.stripeAccountId,
+        payouts_enabled: existing?.payoutsEnabled ?? user.payoutsEnabled,
         dob: user.dob,
         age_confirmed: user.ageConfirmed,
-        is_admin: user.isAdmin,
+        is_admin: existing?.isAdmin ?? false,
       })
       if (error) throw new Error(error.message)
-      return user
+      return { ...user, isAdmin: existing?.isAdmin ?? false, stripeAccountId: existing?.stripeAccountId ?? user.stripeAccountId, payoutsEnabled: existing?.payoutsEnabled ?? user.payoutsEnabled }
     },
     async setStripeAccount(userId, accountId) {
       const { error } = await db.from('users').update({ stripe_account_id: accountId }).eq('id', userId)
@@ -361,7 +364,7 @@ export function createSupabaseDareRepo(client: SupabaseClient = adminClient()): 
     },
     async userHasFunding(dareId, userId) {
       const rows = await this.listFundings(dareId)
-      return rows.some((row) => row.funderId === userId && row.status !== 'refunded')
+      return rows.some((row) => row.funderId === userId && (row.status === 'captured' || row.status === 'transferred' || row.status === 'donated'))
     },
     async claimFundingRefund(fundingId) {
       const { data, error } = await db.from('fundings').update({ refund_id: 'pending' }).eq('id', fundingId).eq('status', 'captured').is('refund_id', null).select('id')
@@ -430,6 +433,8 @@ export function createSupabaseDareRepo(client: SupabaseClient = adminClient()): 
         code_word: proof.codeWord,
         submitted_at: proof.submittedAt,
         review_status: proof.reviewStatus,
+        mime_type: proof.mimeType,
+        is_public: proof.isPublic,
       })
       if (error) throw new Error(error.message)
       return proof
@@ -445,6 +450,8 @@ export function createSupabaseDareRepo(client: SupabaseClient = adminClient()): 
       if (patch.reviewedAt !== undefined) row.reviewed_at = patch.reviewedAt
       if (patch.repCount !== undefined) row.rep_count = patch.repCount
       if (patch.cutDetected !== undefined) row.cut_detected = patch.cutDetected
+      if (patch.mimeType !== undefined) row.mime_type = patch.mimeType
+      if (patch.isPublic !== undefined) row.is_public = patch.isPublic
       const { error } = await db.from('proofs').update(row).eq('id', id)
       if (error) throw new Error(error.message)
     },
@@ -504,6 +511,10 @@ export function createSupabaseDareRepo(client: SupabaseClient = adminClient()): 
         status: String(row.status) as Dispute['status'],
         createdAt: String(row.created_at),
       }))
+    },
+    async resolveOpenDisputes(dareId) {
+      const { error } = await db.from('disputes').update({ status: 'resolved' }).eq('dare_id', dareId).eq('status', 'open')
+      if (error) throw new Error(error.message)
     },
     async claimWebhook(id, type) {
       const { data: existing } = await db.from('stripe_webhook_events').select('id, processed').eq('id', id).maybeSingle()

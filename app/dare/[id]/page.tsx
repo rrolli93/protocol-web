@@ -13,7 +13,6 @@ export default function DarePage() {
   const [message, setMessage] = useState('')
   const [reason, setReason] = useState('')
   const [report, setReport] = useState('')
-  const [paidMode, setPaidMode] = useState(false)
 
   async function load() {
     const response = await fetch(`/api/dares/${id}`)
@@ -25,7 +24,6 @@ export default function DarePage() {
   useEffect(() => {
     if (!id) return
     load()
-    fetch('/api/config').then((response) => response.json()).then((body) => setPaidMode(Boolean(body.paidMode))).catch(() => {})
   }, [id])
 
   async function dispute() {
@@ -35,7 +33,7 @@ export default function DarePage() {
       body: JSON.stringify({ reason }),
     })
     const body = await response.json()
-    setMessage(response.ok ? 'Dispute opened. It is in the review queue.' : body.error)
+    setMessage(response.ok ? 'Dispute opened. A reviewer will look at the proof.' : body.error)
     if (response.ok) load()
   }
 
@@ -49,10 +47,25 @@ export default function DarePage() {
     window.location.href = body.url
   }
 
-  async function release() {
-    const response = await fetch('/api/jobs/release', { method: 'POST' })
+  async function shareWin() {
+    const url = `${window.location.origin}/dare/${id}/replay`
+    const text = `Verified: ${String(dare?.title ?? 'Dare')}`
+    if (navigator.share) {
+      await navigator.share({ title: text, text: 'The doer never pays.', url }).catch(() => {})
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    setMessage('Win link copied.')
+  }
+
+  async function publishReplay(proofId: string, isPublic: boolean) {
+    const response = await fetch(`/api/proofs/${proofId}/visibility`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ isPublic }),
+    })
     const body = await response.json()
-    setMessage(response.ok ? 'Settlement ran. Running it again does not pay twice.' : (body.error ?? 'Could not settle'))
+    setMessage(response.ok ? (isPublic ? 'Public replay is on.' : 'Replay is private again.') : (body.error ?? 'Could not update replay'))
     load()
   }
 
@@ -62,12 +75,11 @@ export default function DarePage() {
 
   const viewer = dare.viewer as { isDoer: boolean; isFunder: boolean; isAdmin: boolean }
   const proofs = (dare.proofs as Array<Record<string, unknown>>) ?? []
-  const fundings = (dare.fundings as Array<{ funderId: string; status: string }> | undefined) ?? []
-  const funderCount = new Set(fundings.filter((row) => row.status !== 'refunded').map((row) => row.funderId)).size
   const progress = dareProgress(String(dare.status))
   const deadline = new Date(String(dare.deadlineAt ?? ''))
   const deadlineLabel = Number.isNaN(deadline.getTime()) ? '—' : deadline.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
   const bountyLabel = Number(dare.bountyCents) ? `CHF ${(Number(dare.bountyCents) / 100).toFixed(0)}` : 'Open'
+  const verified = dare.status === 'completed' || dare.status === 'paid_out'
 
   return (
     <AuthGuard>
@@ -80,7 +92,7 @@ export default function DarePage() {
             {[
               ['Bounty', bountyLabel],
               ['Deadline', deadlineLabel],
-              ['Funders', String(funderCount)],
+              ['Funders', String(dare.capturedFunderCount ?? 0)],
               ['Progress', `${progress}%`],
             ].map(([label, value]) => (
               <div key={label} className="dare-card p-3">
@@ -92,16 +104,22 @@ export default function DarePage() {
           <div className="dare-bar mb-5" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Dare progress">
             <span style={{ width: `${progress}%` }} />
           </div>
-          <p className="text-sm mb-4" style={{ color: '#7dffe0' }}>
-            {paidMode ? 'Paid mode is on, test keys only.' : 'Paid mode is off.'}
-          </p>
+          {dare.status === 'in_review' && (
+            <p className="text-sm mb-4" style={{ color: '#7dffe0' }}>Proof is in review. A person checks paid video claims, usually within a day.</p>
+          )}
+          {verified && (
+            <p className="text-sm mb-4" style={{ color: '#7dffe0' }}>Verified proof. {dare.status === 'paid_out' ? 'The doer was paid.' : 'Settlement follows the dispute window.'}</p>
+          )}
           {message && <p className="text-sm mb-3" style={{ color: '#ffb087' }}>{message}</p>}
           <div className="flex flex-col gap-2 mb-6">
             {viewer.isDoer && dare.status === 'accepted' && (
               <Link href={`/dare/${id}/proof`} className="dare-btn w-full py-3">Record proof</Link>
             )}
-            {viewer.isDoer && (dare.status === 'completed' || dare.status === 'paid_out') && dare.mode === 'funded' && (
+            {viewer.isDoer && verified && dare.mode === 'funded' && (
               <button type="button" onClick={connect} className="dare-btn-ghost w-full py-3">Set up payout</button>
+            )}
+            {verified && (
+              <button type="button" onClick={shareWin} className="dare-btn-mint w-full py-3">Share your win</button>
             )}
             {viewer.isFunder && dare.status === 'completed' && (
               <div className="dare-card p-3">
@@ -109,15 +127,7 @@ export default function DarePage() {
                 <button type="button" onClick={dispute} className="dare-btn-ghost w-full py-2 text-sm" style={{ color: '#ffb4bc' }}>Dispute within the window</button>
               </div>
             )}
-            {viewer.isAdmin && <button type="button" onClick={release} className="dare-btn-ghost w-full py-3 text-sm">Run payout / refund job</button>}
-            {viewer.isAdmin && (
-              <button type="button" onClick={async () => {
-                const response = await fetch(`/api/dares/${id}/cancel`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reason: 'Admin cancelled this dare' }) })
-                const body = await response.json()
-                setMessage(response.ok ? `Cancelled (${body.status})` : (body.error ?? 'Could not cancel'))
-                load()
-              }} className="dare-btn-ghost w-full py-3 text-sm" style={{ color: '#ffb4bc' }}>Cancel and refund</button>
-            )}
+            {viewer.isAdmin && <Link href="/review" className="dare-btn-ghost w-full py-3 text-sm text-center">Open review queue</Link>}
             <div className="dare-card p-3">
               <label className="dare-kicker" htmlFor="report-reason">Report</label>
               <textarea id="report-reason" value={report} onChange={(event) => setReport(event.target.value)} placeholder="What is wrong with this dare?" className="dare-input w-full mb-2 mt-2" />
@@ -127,16 +137,21 @@ export default function DarePage() {
                 setMessage(response.ok ? 'Report received.' : (body.error ?? 'Could not report'))
               }} className="dare-btn-ghost w-full py-2 text-sm">Report</button>
             </div>
-            <Link href={`/dare/${id}/invite`} className="text-center text-sm py-2" style={{ color: '#d7d1ff' }}>Share link</Link>
+            <Link href={`/dare/${id}/invite`} className="text-center text-sm py-2" style={{ color: '#d7d1ff' }}>Share invite</Link>
           </div>
           {proofs.length > 0 && (
             <div className="dare-card p-4">
               <h2 className="dare-kicker mb-2">Proof</h2>
               {proofs.map((proof) => (
                 <div key={String(proof.id)} className="text-sm mb-2" style={{ color: '#fff' }}>
-                  <p>{String(proof.aiVerdict ?? 'pending')} · {String(proof.reviewStatus)}</p>
+                  <p>{String(proof.reviewStatus)} · verified proof</p>
                   {proof.aiRationale ? <p className="text-xs mt-1" style={{ color: '#c4bdd6' }}>{String(proof.aiRationale)}</p> : null}
-                  <video className="mt-2 w-full rounded-lg" controls src={`/api/proofs/${proof.id}/media`} />
+                  <video className="mt-2 w-full rounded-lg aspect-[9/16] object-cover bg-black" controls playsInline src={`/api/proofs/${proof.id}/media`} />
+                  {viewer.isDoer && verified && (
+                    <button type="button" onClick={() => publishReplay(String(proof.id), proof.isPublic !== true)} className="dare-btn-ghost w-full py-2 text-sm mt-2">
+                      {proof.isPublic === true ? 'Make replay private' : 'Publish public replay'}
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

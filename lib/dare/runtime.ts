@@ -1,11 +1,12 @@
-import { isAdminEmail, devStoreEnabled, paidModeEnabled, simulatedPayments, stripeMockEnabled, supabaseConfigured, type DareEnv } from './flags'
+import { assertRuntimeConfig, devStoreEnabled, paidModeEnabled, simulatedPayments, stripeMockEnabled, supabaseConfigured, type DareEnv } from './flags'
 import { cryptoRailEnabled } from './crypto'
 import { feeConfig } from './money'
 import { createMemoryRepo, type DareRepo } from './repo'
 import { createLiveStripe } from './stripe-live'
 import { MockStripe, type StripePort } from './stripe-port'
 import { createSupabaseDareRepo } from './supabase-repo'
-import type { User } from './types'
+
+export { applyAdminFlag } from './roles'
 
 let memory: DareRepo | null = null
 let memoryStripe: MockStripe | null = null
@@ -15,6 +16,7 @@ export function getRepo(env: DareEnv = process.env): DareRepo {
     if (!memory) memory = createMemoryRepo({ seedDemo: true })
     return memory
   }
+  assertRuntimeConfig(env)
   return createSupabaseDareRepo()
 }
 
@@ -44,17 +46,10 @@ export function publicConfig(env: DareEnv = process.env) {
     devStore: devStoreEnabled(env),
     supabase: supabaseConfigured(env),
     currency: 'CHF' as const,
-    aiFixtures: env.DARE_AI_ALLOW_FIXTURES === 'true',
+    aiFixtures: env.DARE_AI_ALLOW_FIXTURES === 'true' && env.NODE_ENV !== 'production' && env.VERCEL_ENV !== 'production',
     fees,
     cryptoRail: cryptoRailEnabled(env),
     escrowAddress: env.DARE_ESCROW_ADDRESS ?? null,
     cryptoChainId: 84532,
   }
-}
-
-export function applyAdminFlag(user: User, env: DareEnv = process.env): User {
-  if (user.isAdmin || isAdminEmail(user.email, env)) {
-    return { ...user, isAdmin: true }
-  }
-  return user
 }

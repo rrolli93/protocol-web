@@ -39,7 +39,7 @@ export default function DevSwitcher() {
       <span className="dare-pill">Test mode</span>
       <span>
         {demo
-          ? `Demo data stays in this browser.${handle ? ` Signed in as ${handle}.` : ''}`
+          ? `Local demo data.${handle ? ` Signed in as ${handle}.` : ''}`
           : 'Checkout is simulated and does not charge a card.'}
       </span>
       {demo && (['doer', 'funder', 'admin'] as const).map((persona) => (

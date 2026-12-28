@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { devStoreEnabled } from './flags'
-import { applyAdminFlag, getRepo } from './runtime'
+import { applyAdminFlag } from './roles'
+import { getRepo } from './runtime'
 import type { User } from './types'
 
 export function json(body: unknown, status = 200) {
@@ -19,7 +20,7 @@ export async function currentUser(): Promise<User | null> {
     const id = jar.get('dare_dev_user')?.value
     if (!id) return null
     const user = await getRepo().getUser(id)
-    return user ? applyAdminFlag(user) : null
+    return user ? applyAdminFlag(user, user.email) : null
   }
 
   let data: { user: { id: string; email?: string | null } | null }
@@ -34,12 +35,13 @@ export async function currentUser(): Promise<User | null> {
   if (!data.user) return null
   const repo = getRepo()
   const existing = await repo.getUser(data.user.id)
-  const handle = existing?.handle || data.user.email?.split('@')[0] || 'friend'
+  const authEmail = data.user.email ?? ''
+  const handle = existing?.handle || authEmail.split('@')[0] || 'friend'
   const user: User = existing ?? {
     id: data.user.id,
     handle,
     displayName: handle,
-    email: data.user.email ?? '',
+    email: authEmail,
     avatarUrl: null,
     country: null,
     createdAt: new Date().toISOString(),
@@ -49,7 +51,7 @@ export async function currentUser(): Promise<User | null> {
     ageConfirmed: false,
     isAdmin: false,
   }
-  return applyAdminFlag({ ...user, email: user.email || data.user.email || '' })
+  return applyAdminFlag({ ...user, email: authEmail || user.email }, authEmail)
 }
 
 export async function requireUser(): Promise<User | NextResponse> {

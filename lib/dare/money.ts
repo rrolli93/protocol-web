@@ -99,7 +99,7 @@ export function priceBounty(bountyCents: number, config: FeeConfig = feeConfig()
         `You pay ${formatChf(chargeCents)}.`,
         failOutcome === 'charity'
           ? 'If the dare is missed, the bounty is marked for charity instead of refunded.'
-          : `If the dare is missed, ${formatChf(chargeCents)} is refunded. A flat 10% does not cover Stripe fees on small bounties or on refunds.`,
+          : `If the dare is missed, ${formatChf(chargeCents)} is refunded.`,
       ]
   return { model: config.model, bountyCents, feeCents, chargeCents, doerReceivesCents, failOutcome, lines }
 }

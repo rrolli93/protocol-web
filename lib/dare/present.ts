@@ -1,3 +1,4 @@
+import { capturedFunderIds, fundingUnlocksProof } from './access'
 import type { DareRepo } from './repo'
 import type { Dare, User } from './types'
 
@@ -26,11 +27,14 @@ export async function presentDare(dare: Dare, repo: DareRepo, viewer: User | nul
     .reduce((sum, row) => sum + row.amountCents, 0)
   const isDoer = viewer?.id === dare.doerId
   const isCreator = viewer?.id === dare.creatorId
-  const isFunder = viewer ? fundings.some((row) => row.funderId === viewer.id) : false
+  const isFunder = viewer ? fundings.some((row) => row.funderId === viewer.id && fundingUnlocksProof(row.status)) : false
+  const pendingCheckout = viewer ? fundings.some((row) => row.funderId === viewer.id && row.status === 'pending') : false
   const isAdmin = viewer?.isAdmin === true
   const involved = isDoer || isCreator || isFunder || isAdmin
-  const proofs = involved ? await repo.listProofs(dare.id) : []
+  const allProofs = await repo.listProofs(dare.id)
+  const proofs = involved ? allProofs : []
   const charity = dare.charityId ? await repo.getCharity(dare.charityId) : null
+  const publicProof = allProofs.find((proof) => proof.isPublic) ?? null
   return {
     id: dare.id,
     title: dare.title,
@@ -50,7 +54,8 @@ export async function presentDare(dare: Dare, repo: DareRepo, viewer: User | nul
     codeWord: isDoer ? dare.codeWord : null,
     gesture: isDoer ? dare.gesture : null,
     sharePath: `/dare/${dare.id}/invite`,
-    viewer: { isDoer, isCreator, isFunder, isAdmin },
+    replayPath: publicProof && (dare.status === 'completed' || dare.status === 'paid_out') ? `/dare/${dare.id}/replay` : null,
+    viewer: { isDoer, isCreator, isFunder, isAdmin, pendingCheckout },
     proofs: proofs.map((proof) => ({
       id: proof.id,
       reviewStatus: proof.reviewStatus,
@@ -60,7 +65,10 @@ export async function presentDare(dare: Dare, repo: DareRepo, viewer: User | nul
       aiModel: proof.aiModel,
       submittedAt: proof.submittedAt,
       durationS: proof.durationS,
+      mimeType: proof.mimeType,
+      isPublic: proof.isPublic,
     })),
+    publicProofId: publicProof && (dare.status === 'completed' || dare.status === 'paid_out') ? publicProof.id : null,
     fundings: involved
       ? fundings.map((row) => ({
           id: row.id,
@@ -70,5 +78,6 @@ export async function presentDare(dare: Dare, repo: DareRepo, viewer: User | nul
           captureMethod: row.captureMethod,
         }))
       : [],
+    capturedFunderCount: new Set(capturedFunderIds(fundings)).size,
   }
 }

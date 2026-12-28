@@ -7,9 +7,10 @@ import { createClient } from '@/lib/supabase'
 
 interface NavbarProps {
   username?: string
+  isAdmin?: boolean
 }
 
-export default function Navbar({ username }: NavbarProps) {
+export default function Navbar({ username, isAdmin = false }: NavbarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -17,13 +18,17 @@ export default function Navbar({ username }: NavbarProps) {
   const links = [
     { href: '/dashboard', label: 'Dares' },
     { href: '/create', label: 'Create' },
-    { href: '/review', label: 'Review' },
+    ...(isAdmin ? [{ href: '/review', label: 'Review' }] : []),
     { href: '/profile', label: 'Profile' },
   ]
 
   async function handleSignOut() {
-    const supabase = createClient()
-    await supabase.auth.signOut()
+    try {
+      const supabase = createClient()
+      await supabase.auth.signOut()
+    } catch {
+      // Demo sessions do not use Supabase.
+    }
     await fetch('/api/dev/session', { method: 'DELETE' }).catch(() => {})
     router.push('/')
     router.refresh()

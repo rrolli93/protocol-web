@@ -19,10 +19,25 @@ async function run(fixture: 'pass' | 'fail' | 'unsure' | 'injection' | undefined
 }
 
 describe('proof policy', () => {
-  it('auto-passes a confident clean clip under CHF 50', async () => {
+  it('auto-passes a confident clean clip under CHF 50 when fixtures are allowed', async () => {
     const decision = await run('pass')
     expect(decision.outcome).toBe('auto_pass')
     expect(decision.reviewStatus).toBe('none')
+  })
+
+  it('queues a paid video proof when fixtures are off', async () => {
+    const decision = await runProofPipeline({
+      checker,
+      rules: '100 push-ups unbroken',
+      codeWord: 'amber-river',
+      durationS: 60,
+      bountyCents: 2_500,
+      duplicateHash: false,
+      beforeDeadline: true,
+      fixture: 'pass',
+      allowFixtures: false,
+    })
+    expect(decision.outcome).toBe('queue')
   })
 
   it('auto-fails a confident miss and allows a retake', async () => {

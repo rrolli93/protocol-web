@@ -20,8 +20,8 @@ export default defineConfig({
     env: {
       ...process.env,
       DARE_PAID_MODE: 'false',
-      DARE_DEV_STORE: '',
-      DARE_STRIPE_MOCK: '',
+      DARE_DEV_STORE: 'memory',
+      DARE_STRIPE_MOCK: 'true',
       STRIPE_SECRET_KEY: '',
       NEXT_PUBLIC_SUPABASE_URL: '',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: '',

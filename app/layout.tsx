@@ -34,7 +34,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body style={{ backgroundColor: '#0A0A0F', color: '#ffffff', fontFamily: "'Inter', sans-serif" }}>
+      <body>
         <DevSwitcher />
         {children}
       </body>

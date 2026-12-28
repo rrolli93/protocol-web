@@ -85,6 +85,7 @@ export interface DareRepo {
 
   createDispute(dispute: Dispute): Promise<Dispute>
   listDisputes(dareId: string): Promise<Dispute[]>
+  resolveOpenDisputes(dareId: string): Promise<void>
 
   claimWebhook(id: string, type: string): Promise<'fresh' | 'done' | 'inflight'>
   completeWebhook(id: string): Promise<void>
@@ -238,6 +239,10 @@ export function createMemoryRepo(options?: { seedDemo?: boolean }): DareRepo {
     },
 
     async createFunding(funding) {
+      const dare = dares.get(funding.dareId)
+      if (dare?.mode === 'funded' && dare.doerId && dare.doerId === funding.funderId) {
+        throw new Error('doer cannot fund their own dare')
+      }
       if (funding.stripePaymentIntentId) {
         const clash = [...fundings.values()].some((row) => row.stripePaymentIntentId === funding.stripePaymentIntentId)
         if (clash) throw new Error('duplicate payment intent')
@@ -293,7 +298,7 @@ export function createMemoryRepo(options?: { seedDemo?: boolean }): DareRepo {
         .reduce((sum, row) => sum + row.amountCents, 0)
     },
     async userHasFunding(dareId, userId) {
-      return [...fundings.values()].some((row) => row.dareId === dareId && row.funderId === userId && row.status !== 'refunded')
+      return [...fundings.values()].some((row) => row.dareId === dareId && row.funderId === userId && (row.status === 'captured' || row.status === 'transferred' || row.status === 'donated'))
     },
     async claimFundingRefund(fundingId) {
       const funding = fundings.get(fundingId)
@@ -398,6 +403,11 @@ export function createMemoryRepo(options?: { seedDemo?: boolean }): DareRepo {
     },
     async listDisputes(dareId) {
       return disputes.filter((row) => row.dareId === dareId)
+    },
+    async resolveOpenDisputes(dareId) {
+      for (const dispute of disputes) {
+        if (dispute.dareId === dareId && dispute.status === 'open') dispute.status = 'resolved'
+      }
     },
 
     async claimWebhook(id, type) {

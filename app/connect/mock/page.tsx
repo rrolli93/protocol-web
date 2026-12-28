@@ -18,16 +18,14 @@ export default function ConnectMockPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: '#0A0A0F' }}>
-      <div className="max-w-sm text-center">
-        <h1 className="text-2xl font-bold mb-3" style={{ color: '#ffffff' }}>Test payout setup</h1>
-        <p className="text-sm mb-4" style={{ color: '#8888AA' }}>
-          Stripe Connect Express hosts the real KYC. This button only exists in mock or local memory mode and marks payouts enabled.
+    <main className="dare-page flex items-center justify-center px-4">
+      <div className="dare-card max-w-sm text-center p-6">
+        <h1 className="font-display text-3xl mb-3" style={{ color: '#fff' }}>Payout setup</h1>
+        <p className="text-sm mb-4" style={{ color: '#c4bdd6' }}>
+          This local stand-in marks the payout account ready. Hosted Stripe onboarding is used when keys are configured.
         </p>
-        {error && <p className="text-sm mb-3" style={{ color: '#FF4757' }}>{error}</p>}
-        <button onClick={finish} className="w-full py-3 rounded-xl font-semibold" style={{ backgroundColor: '#6C63FF', color: '#ffffff' }}>
-          Mark test account ready
-        </button>
+        {error && <p className="text-sm mb-3" style={{ color: '#ffb4bc' }}>{error}</p>}
+        <button type="button" onClick={finish} className="dare-btn w-full py-3">Mark account ready</button>
       </div>
     </main>
   )

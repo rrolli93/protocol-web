@@ -1,14 +1,17 @@
-// Oura Ring OAuth helpers
 const OURA_CLIENT_ID = process.env.NEXT_PUBLIC_OURA_CLIENT_ID ?? process.env.OURA_CLIENT_ID ?? ''
-const REDIRECT_URI = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://protocol-web-theta.vercel.app'}/api/oura/callback`
 
-export function buildOuraAuthUrl(userId: string): string {
+export function ouraCallbackUrl(): string {
+  const origin = (process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+  return `${origin}/api/oura/callback`
+}
+
+export function buildOuraAuthUrl(state: string): string {
   const params = new URLSearchParams({
     client_id: OURA_CLIENT_ID,
-    redirect_uri: REDIRECT_URI,
+    redirect_uri: ouraCallbackUrl(),
     response_type: 'code',
     scope: 'daily heartrate workout session spo2 tag',
-    state: userId,
+    state,
   })
   return `https://cloud.ouraring.com/oauth/authorize?${params.toString()}`
 }
@@ -17,12 +20,12 @@ export interface OuraSleepData {
   id: string
   day: string
   score?: number
-  total_sleep_duration?: number   // seconds
-  deep_sleep_duration?: number    // seconds
-  rem_sleep_duration?: number     // seconds
-  light_sleep_duration?: number   // seconds
-  latency?: number                // seconds
-  efficiency?: number             // 0-100
+  total_sleep_duration?: number
+  deep_sleep_duration?: number
+  rem_sleep_duration?: number
+  light_sleep_duration?: number
+  latency?: number
+  efficiency?: number
   average_hrv?: number
   average_heart_rate?: number
   lowest_heart_rate?: number

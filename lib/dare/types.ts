@@ -104,6 +104,8 @@ export interface Proof {
   reviewedAt: string | null
   repCount: number | null
   cutDetected: boolean | null
+  mimeType: string
+  isPublic: boolean
 }
 
 export interface Dispute {
