@@ -256,6 +256,9 @@ export async function runProofPipeline(args: {
   beforeDeadline: boolean
   fixture?: ProofCheckInput['fixture']
   allowFixtures: boolean
+  videoBase64?: string
+  mimeType?: string
+  mediaVerified?: boolean
 }): Promise<ProofDecision> {
   if (args.duplicateHash) {
     return {
@@ -284,14 +287,23 @@ export async function runProofPipeline(args: {
     durationS: args.durationS,
     bountyCents: args.bountyCents,
     fixture: args.allowFixtures ? args.fixture : undefined,
+    videoBase64: args.videoBase64,
+    mimeType: args.mimeType,
   })
   let assessment = parseModelOutput(raw)
   if (assessment && transcript?.includes('[code word missing]')) {
     assessment = { ...assessment, codeWordHeard: false }
   }
-  return decideFromAssessment(assessment, {
+  const decision = decideFromAssessment(assessment, {
     bountyCents: args.bountyCents,
     beforeDeadline: args.beforeDeadline,
     modelId: args.checker.id,
   })
+  if (decision.outcome === 'auto_pass' && args.bountyCents > 0 && !args.allowFixtures) {
+    return queue('Paid video proofs are reviewed by a person until media verification is signed off.', args.checker.id, assessment ?? undefined)
+  }
+  if (decision.outcome === 'auto_pass' && args.bountyCents > 0 && args.mediaVerified !== true && !args.allowFixtures) {
+    return queue('The clip was not sent to a media verifier, so a person will review it.', args.checker.id, assessment ?? undefined)
+  }
+  return decision
 }

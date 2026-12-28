@@ -24,18 +24,18 @@ function MockCheckout() {
       setError(body.error ?? 'Payment failed')
       return
     }
-    router.push(`/dare/${body.dareId}`)
+    router.push(`/checkout/success?session_id=${encodeURIComponent(sessionId)}`)
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: '#0A0A0F' }}>
-      <div className="max-w-sm w-full rounded-xl border p-6" style={{ backgroundColor: '#0D0D1A', borderColor: '#1A1A2E' }}>
-        <p className="text-xs mb-2" style={{ color: '#8888AA', fontFamily: "'JetBrains Mono', monospace" }}>STRIPE TEST STAND-IN</p>
-        <h1 className="text-xl font-bold mb-3" style={{ color: '#ffffff' }}>Confirm test payment</h1>
-        <p className="text-sm mb-4" style={{ color: '#8888AA' }}>No card is charged. This path is only available when DARE_STRIPE_MOCK=true. Real test mode uses Stripe Checkout and the webhook.</p>
-        {error && <p className="text-sm mb-3" style={{ color: '#FF4757' }}>{error}</p>}
-        <button onClick={pay} disabled={busy || !sessionId} className="w-full py-3 rounded-xl font-semibold disabled:opacity-40" style={{ backgroundColor: '#6C63FF', color: '#ffffff' }}>
-          {busy ? 'Paying…' : 'Pay with test mode'}
+    <main className="dare-page flex items-center justify-center px-4">
+      <div className="dare-card max-w-sm w-full p-6">
+        <p className="dare-kicker mb-2">Local checkout</p>
+        <h1 className="font-display text-3xl mb-3" style={{ color: '#fff' }}>Confirm payment</h1>
+        <p className="text-sm mb-4" style={{ color: '#c4bdd6' }}>No card is charged on this local path.</p>
+        {error && <p className="text-sm mb-3" style={{ color: '#ffb4bc' }}>{error}</p>}
+        <button type="button" onClick={pay} disabled={busy || !sessionId} className="dare-btn w-full py-3 disabled:opacity-40">
+          {busy ? 'Paying…' : 'Confirm'}
         </button>
       </div>
     </main>

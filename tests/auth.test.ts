@@ -56,7 +56,7 @@ describe('auth and webhooks', () => {
       now: NOW,
     }, repo, stripe)
     expect(result.ok).toBe(false)
-    if (!result.ok) expect(result.error).toMatch(/Paid mode/)
+    if (!result.ok) expect(result.error).toMatch(/Checkout is not open yet/)
     expect(stripe.checkouts).toHaveLength(0)
   })
 
@@ -110,6 +110,11 @@ describe('auth and webhooks', () => {
 
   it('locks proofs and fundings down in the migration', () => {
     const sql = readFileSync('supabase/migrations/20261029_dare_mvp.sql', 'utf8')
+    const v2 = readFileSync('supabase/migrations/20261228_dare_v2_security.sql', 'utf8')
+    expect(v2).toContain('only the solo doer can pledge')
+    expect(v2).toContain("f.status IN ('captured', 'transferred', 'donated')")
+    expect(v2).toContain('NEW.email := OLD.email')
+    expect(v2).toContain('USING (id = auth.uid())')
     expect(sql).toContain('ENABLE ROW LEVEL SECURITY')
     expect(sql).toMatch(/REVOKE INSERT, UPDATE, DELETE ON public\.fundings FROM anon, authenticated/)
     expect(sql).toMatch(/REVOKE INSERT, UPDATE, DELETE ON public\.proofs FROM anon, authenticated/)

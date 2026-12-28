@@ -108,6 +108,8 @@ describe('funded dare flow', () => {
     })
     expect(dispute.ok).toBe(true)
     expect((await repo.getDare(dare.id))?.status).toBe('in_review')
+    const queued = await repo.listReviewQueue()
+    expect(queued.some((proof) => proof.dareId === dare.id && proof.reviewStatus === 'pending')).toBe(true)
     const payout = await releasePayout(dare.id, repo, stripe, NOW)
     expect(payout.ok).toBe(false)
     expect(stripe.transfers).toHaveLength(0)

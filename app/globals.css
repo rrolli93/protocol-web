@@ -20,6 +20,7 @@
     min-height: 100%;
     background: #07060d;
     color: #f6f3ff;
+    overflow-x: clip;
   }
 
   body {
@@ -28,7 +29,7 @@
       radial-gradient(900px 520px at 88% -12%, rgba(139, 124, 255, 0.34), transparent 58%),
       radial-gradient(680px 420px at -12% 18%, rgba(61, 255, 176, 0.09), transparent 55%),
       radial-gradient(500px 320px at 50% 120%, rgba(108, 99, 255, 0.16), transparent 60%);
-    background-attachment: fixed;
+    background-attachment: scroll;
   }
 
   ::selection { background: rgba(139, 124, 255, 0.45); color: #fff; }

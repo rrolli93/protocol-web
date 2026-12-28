@@ -8,11 +8,15 @@ import { shareText } from '@/lib/dare/share'
 import { adult, createFundedDare, fresh, NOW, payBounty, seedPair } from './helpers'
 
 describe('launch surfaces', () => {
-  it('runs as a demo when Supabase and Stripe are missing, and keeps paid mode off', () => {
-    expect(devStoreEnabled({})).toBe(true)
-    expect(simulatedPayments({})).toBe(true)
+  it('does not fall back to demo or mock payments unless an explicit non-prod flag is set', () => {
+    expect(devStoreEnabled({})).toBe(false)
+    expect(simulatedPayments({})).toBe(false)
     expect(paidModeEnabled({})).toBe(false)
     expect(supabaseConfigured({})).toBe(false)
+    expect(devStoreEnabled({ DARE_DEV_STORE: 'memory' })).toBe(true)
+    expect(devStoreEnabled({ DARE_DEV_STORE: 'memory', NODE_ENV: 'production' })).toBe(false)
+    expect(simulatedPayments({ DARE_STRIPE_MOCK: 'true' })).toBe(true)
+    expect(simulatedPayments({ DARE_STRIPE_MOCK: 'true', VERCEL_ENV: 'production' })).toBe(false)
     expect(devStoreEnabled({
       DARE_DEV_STORE: 'supabase',
       NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',

@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     user,
     repo: getRepo(),
     stripe,
-    refreshUrl: `${origin}/connect/mock`,
+    refreshUrl: `${origin}/profile?connect=refresh`,
     returnUrl: `${origin}/profile?connect=return`,
   })
   if (!result.ok) return json({ error: result.error }, result.status)

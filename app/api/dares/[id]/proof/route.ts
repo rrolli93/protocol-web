@@ -20,10 +20,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (file.size > MAX_PROOF_BYTES) return json({ error: 'Videos are limited to 200 MB' }, 400)
   const durationS = Number(form.get('durationS') ?? 0)
   const spokenCodeWord = String(form.get('codeWord') ?? '')
+  const capture = String(form.get('capture') ?? '')
+  const mimeType = file.type || String(form.get('mimeType') ?? '')
+  const makePublic = String(form.get('makePublic') ?? '') === 'true'
   const fixtureRaw = String(form.get('fixture') ?? '')
   const fixture = ['pass', 'fail', 'unsure', 'injection'].includes(fixtureRaw)
     ? fixtureRaw as ProofCheckInput['fixture']
     : undefined
+  if (capture !== 'camera') return json({ error: 'Live camera proof is required' }, 400)
   const bytes = new Uint8Array(await file.arrayBuffer())
   const result = await submitProof({
     dareId: id,
@@ -35,6 +39,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     checker: createProofChecker(),
     fixture,
     allowFixtures: aiFixturesAllowed(),
+    mimeType,
+    capture,
+    makePublic,
   })
   if (!result.ok) return json({ error: result.error }, result.status)
   return json({ proofId: result.data.proof.id, outcome: result.data.outcome, reviewStatus: result.data.proof.reviewStatus })

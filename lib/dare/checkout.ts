@@ -19,12 +19,15 @@ export interface CheckoutRequest {
   failOutcome?: FailOutcome
   fees?: FeeConfig
   now?: Date
+  /** Invite funders can attest 18+ without the full date-of-birth profile step. */
+  ageAttested?: boolean
 }
 
 export async function startCheckout(input: CheckoutRequest, repo: DareRepo, stripe: StripePort): Promise<Result<{ url: string; sessionId: string; fundingId: string; quote: ReturnType<typeof priceBounty> }>> {
-  if (!input.paidMode && !input.simulated) return fail(403, 'Paid mode is off')
-  if (!input.user.ageConfirmed || !isAtLeast18(input.user.dob, input.now)) {
-    return fail(403, 'You need to confirm you are 18 or older')
+  if (!input.paidMode && !input.simulated) return fail(403, 'Checkout is not open yet')
+  const adult = input.user.ageConfirmed && isAtLeast18(input.user.dob, input.now)
+  if (!adult && input.ageAttested !== true) {
+    return fail(403, 'Confirm you are 18 or older to fund this dare')
   }
   const dare = await repo.getDare(input.dareId)
   if (!dare) return fail(404, 'Dare not found')

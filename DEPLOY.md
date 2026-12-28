@@ -2,19 +2,20 @@
 
 Nothing here needs a paid plan. Paid mode stays off until you set `DARE_PAID_MODE=true`. The server refuses live Stripe keys (`sk_live_`, and publishable keys that are not `pk_test_`).
 
-If you deploy with no keys, the app runs in demo mode: an in-memory store, a demo banner, simulated checkout, and persona buttons (doer, funder, reviewer). Data disappears when the server restarts. That is for previews only.
+Production refuses to start money or data paths without Supabase keys. Demo mode is local only: set `DARE_DEV_STORE=memory` and `DARE_STRIPE_MOCK=true`. Those flags are ignored when `NODE_ENV=production` or `VERCEL_ENV=production`.
 
 ## 1. Supabase (free)
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open the SQL editor and run, in order:
    - `supabase/migrations/20261029_dare_mvp.sql`
+   - `supabase/migrations/20261228_dare_v2_security.sql`
 3. In Project Settings → API, copy:
    - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
    - anon public key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - service_role key → `SUPABASE_SERVICE_ROLE_KEY` (server only, never `NEXT_PUBLIC_`)
 4. Authentication → Providers: enable Email.
-5. To make yourself a reviewer, run `update public.users set is_admin = true where email = 'you@example.com';` after you have signed up, or set `DARE_ADMIN_EMAILS=you@example.com`.
+5. To make yourself a reviewer, run `update public.users set is_admin = true where id = '<your-auth-uuid>';` after you have signed up, or set `DARE_ADMIN_IDS=<your-auth-uuid>`. `DARE_ADMIN_EMAILS` matches the login email from Auth, never the editable profile email.
 
 ### Google sign-in (free)
 
@@ -75,7 +76,9 @@ Connect Express (doer payouts) uses the same test secret. The doer opens payout 
 | `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret |
 | `DARE_PAID_MODE` | `false` until you want test checkout |
 
-Do not set `DARE_DEV_STORE` or `DARE_STRIPE_MOCK` on Vercel. Those are for a laptop.
+Do not set `DARE_DEV_STORE` or `DARE_STRIPE_MOCK` on Vercel. Those are for a laptop. Production ignores them.
+
+Apply `supabase/migrations/20261228_dare_v2_security.sql` before the new deploy. Rotate the historical Strava client secret in the Strava dashboard; do not rewrite git history. Live Stripe keys stay rejected.
 
 3. Deploy. Vercel Hobby includes the hosting. No other paid add-on is required.
 

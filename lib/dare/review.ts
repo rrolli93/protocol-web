@@ -35,6 +35,7 @@ export async function applyReview(args: {
       return fail(409, 'Could not approve this dare')
     }
     await args.repo.logEvent(dare.id, 'review_approved', { proofId: proof.id, reviewerId: args.reviewer.id })
+    await args.repo.resolveOpenDisputes(dare.id)
     await notifyOutcome(args.repo, dare.id, dare.creatorId, dare.doerId, 'approved', `“${dare.title}” was approved.`)
     return ok({ status: 'completed' })
   }
@@ -63,6 +64,7 @@ export async function applyReview(args: {
     return fail(409, 'Could not reject this dare')
   }
   await args.repo.logEvent(dare.id, 'review_rejected', { proofId: proof.id, reviewerId: args.reviewer.id })
+  await args.repo.resolveOpenDisputes(dare.id)
   await notifyOutcome(args.repo, dare.id, dare.creatorId, dare.doerId, 'rejected', `“${dare.title}” was rejected.`)
   if (dare.mode === 'funded') {
     const refund = await refundDare(dare.id, args.repo, args.stripe)

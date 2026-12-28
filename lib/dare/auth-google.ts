@@ -20,9 +20,13 @@ export function googleCallbackUrl(origin: string, next: string | null | undefine
   return `${origin.replace(/\/$/, '')}/auth/callback?next=${encodeURIComponent(path)}`
 }
 
-/** First Google login still needs an 18+ confirmation and a handle check. */
+export function isInvitePath(path: string): boolean {
+  return /^\/dare\/[^/]+\/invite\/?$/.test(path)
+}
+
+/** First Google login still needs an 18+ confirmation, except when funding an invite. */
 export function afterGoogleLogin(args: { ageConfirmed: boolean; next: string | null | undefined }): string {
   const next = safeNextPath(args.next)
-  if (!args.ageConfirmed) return `/welcome?next=${encodeURIComponent(next)}`
+  if (!args.ageConfirmed && !isInvitePath(next)) return `/welcome?next=${encodeURIComponent(next)}`
   return next
 }

@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { afterGoogleLogin, handleFromEmail } from '@/lib/dare/auth-google'
 import { getRepo } from '@/lib/dare/runtime'
-import { supabaseAnonKey, supabaseUrl } from '@/lib/supabase'
+import { supabaseBrowserConfig } from '@/lib/supabase'
 import type { User } from '@/lib/dare/types'
 
 export async function GET(request: Request) {
@@ -15,6 +15,7 @@ export async function GET(request: Request) {
   }
   const jar = await cookies()
   const pending: { name: string; value: string; options?: Parameters<NextResponse['cookies']['set']>[2] }[] = []
+  const { url: supabaseUrl, anonKey: supabaseAnonKey } = supabaseBrowserConfig()
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {

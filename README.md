@@ -4,7 +4,7 @@ Friends fund bounties for physical challenges. The doer never pays. A funder pay
 
 Paid mode is off unless `DARE_PAID_MODE=true`. The server accepts Stripe **test** keys only (`sk_test_`, `pk_test_`).
 
-If Supabase and Stripe are not configured, the app runs in demo mode with a banner, simulated checkout, and in-memory data. See `DEPLOY.md` for the free-tier deploy and the fee model (`percent` or `surcharge`).
+Demo mode runs only when `DARE_DEV_STORE=memory` and the process is not production. Missing keys fail loudly. See `DEPLOY.md` for the free-tier deploy and the fee model (`percent` or `surcharge`).
 
 The old USDC escrow path is parked. It is not used to create, fund, or settle a dare.
 
@@ -15,7 +15,7 @@ cp .env.example .env.local
 npm install
 ```
 
-Apply `supabase/migrations/20261029_dare_mvp.sql` to the Supabase project (SQL editor or `supabase db push`), then set:
+Apply `supabase/migrations/20261029_dare_mvp.sql` and `supabase/migrations/20261228_dare_v2_security.sql` to the Supabase project (SQL editor or `supabase db push`), then set:
 
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=
