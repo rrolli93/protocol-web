@@ -29,22 +29,15 @@ export function renderShareCard(input: { title: string; result: string; amountLa
   const amount = escapeXml(input.amountLabel.slice(0, 40))
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1a1233"/>
-      <stop offset="1" stop-color="#07060d"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="85%" cy="10%" r="55%">
-      <stop offset="0" stop-color="#6C63FF" stop-opacity="0.7"/>
-      <stop offset="1" stop-color="#6C63FF" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <circle cx="980" cy="40" r="320" fill="url(#glow)"/>
-  <text x="88" y="150" fill="#c9c2ff" font-family="ui-monospace, monospace" font-size="26" letter-spacing="6">DARE</text>
-  <text x="88" y="270" fill="#ffffff" font-family="ui-sans-serif, sans-serif" font-size="58">${title}</text>
-  <text x="88" y="360" fill="#7dffe0" font-family="ui-sans-serif, sans-serif" font-size="36">${result}</text>
-  <text x="88" y="450" fill="#c4bdd6" font-family="ui-sans-serif, sans-serif" font-size="28">${amount}</text>
-  <text x="88" y="520" fill="#c4bdd6" font-family="ui-sans-serif, sans-serif" font-size="24">The doer never pays.</text>
+  <rect width="1200" height="630" fill="#F6F5F0"/>
+  <rect x="48" y="48" width="1104" height="534" fill="#FFFFFF" stroke="#111110" stroke-width="4"/>
+  <text x="88" y="130" fill="#111110" font-family="Arial Narrow, sans-serif" font-size="42" font-weight="800">DARE</text>
+  <rect x="196" y="112" width="12" height="12" fill="#FF3B1D"/>
+  <rect x="860" y="96" width="240" height="40" fill="#FFE047"/>
+  <text x="880" y="124" fill="#111110" font-family="sans-serif" font-size="20" font-weight="700">${result}</text>
+  <text x="88" y="270" fill="#111110" font-family="Arial Narrow, sans-serif" font-size="58" font-weight="800">${title}</text>
+  <text x="88" y="370" fill="#FF3B1D" font-family="Arial Narrow, sans-serif" font-size="64" font-weight="800">${amount}</text>
+  <line x1="88" y1="470" x2="1112" y2="470" stroke="#DDD9CF" stroke-width="3" stroke-dasharray="10 10"/>
+  <text x="88" y="530" fill="#5E5D57" font-family="sans-serif" font-size="24">The doer never pays.</text>
 </svg>`
 }

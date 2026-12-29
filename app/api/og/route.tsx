@@ -1,7 +1,8 @@
 import { ImageResponse } from 'next/og'
-import { renderShareCard } from '@/lib/dare/share'
 import { getRepo } from '@/lib/dare/runtime'
 import { formatChf } from '@/lib/dare/money'
+import { ogFonts } from '@/lib/dare/og-fonts'
+import { LandscapeShareCard, StoryShareCard } from '@/lib/dare/og-card'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
@@ -15,7 +16,7 @@ export async function GET(request: Request) {
       const dare = await getRepo().getDare(id)
       if (dare && dare.status !== 'draft') {
         title = dare.title
-        result = dare.status === 'paid_out' ? 'Verified and paid' : dare.status === 'completed' ? 'Verified' : dare.status === 'refunded' ? 'Refunded' : dare.status === 'failed' ? 'Missed' : dare.status === 'accepted' ? 'Dare accepted' : 'Bounty live'
+        result = dare.status === 'paid_out' ? 'VERIFIED' : dare.status === 'completed' ? 'VERIFIED' : dare.status === 'refunded' ? 'REFUNDED' : dare.status === 'failed' ? 'MISSED' : dare.status === 'accepted' ? 'LIVE' : 'LIVE'
         const bounty = await getRepo().sumCaptured(dare.id)
         amountLabel = bounty > 0 ? formatChf(bounty) : dare.mode === 'solo' ? 'Solo' : 'Unfunded'
       }
@@ -23,27 +24,15 @@ export async function GET(request: Request) {
       // Keep the fallback card if the store is unavailable.
     }
   }
+  const fonts = await ogFonts()
   if (format === 'story') {
     return new ImageResponse(
-      (
-        <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#07060d', color: '#fff', padding: 72, fontFamily: 'sans-serif' }}>
-          <div style={{ display: 'flex', fontSize: 28, letterSpacing: 8, color: '#c9c2ff' }}>DARE</div>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', fontSize: 28, color: '#7dffe0', marginBottom: 18 }}>{result}</div>
-            <div style={{ display: 'flex', fontSize: 72, lineHeight: 1.05 }}>{title}</div>
-            <div style={{ display: 'flex', fontSize: 36, marginTop: 24, color: '#c4bdd6' }}>{amountLabel}</div>
-          </div>
-          <div style={{ display: 'flex', fontSize: 28, color: '#c4bdd6' }}>The doer never pays.</div>
-        </div>
-      ),
-      { width: 1080, height: 1920 },
+      <StoryShareCard title={title} result={result} amountLabel={amountLabel} />,
+      { width: 1080, height: 1920, fonts },
     )
   }
-  const svg = renderShareCard({ title, result, amountLabel })
-  return new Response(svg, {
-    headers: {
-      'content-type': 'image/svg+xml; charset=utf-8',
-      'cache-control': 'public, max-age=60',
-    },
-  })
+  return new ImageResponse(
+    <LandscapeShareCard title={title} result={result} amountLabel={amountLabel} />,
+    { width: 1200, height: 630, fonts },
+  )
 }

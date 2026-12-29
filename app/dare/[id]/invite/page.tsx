@@ -5,6 +5,9 @@ import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { priceBounty, type FeeConfig } from '@/lib/dare/money'
 import type { FailOutcome } from '@/lib/dare/types'
+import { formatCountdown } from '@/lib/dare/ui'
+import PublicBar from '@/app/components/PublicBar'
+import StatusTag from '@/app/components/StatusTag'
 
 function InviteInner() {
   const params = useParams<{ id: string }>()
@@ -22,6 +25,8 @@ function InviteInner() {
   const [busy, setBusy] = useState(false)
   const [ageOk, setAgeOk] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+  const [fundOpen, setFundOpen] = useState(false)
 
   async function load() {
     const response = await fetch(`/api/dares/${id}`)
@@ -46,7 +51,13 @@ function InviteInner() {
         setAmount(body.fees.minBountyCents ?? 2000)
       }
     }).catch(() => {})
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
   }, [id])
+
+  useEffect(() => {
+    if (search.get('fund') === '1') setFundOpen(true)
+  }, [search])
 
   async function accept() {
     setBusy(true)
@@ -110,7 +121,7 @@ function InviteInner() {
   }
 
   if (missing) {
-    return <main className="dare-page px-4 py-16 text-center">Dare not found.</main>
+    return <main className="dare-page px-5 py-16 text-center">Dare not found.</main>
   }
   if (!dare) {
     return <main className="dare-page" />
@@ -119,79 +130,90 @@ function InviteInner() {
   const viewer = dare.viewer as { isDoer: boolean; isFunder: boolean }
   const bounty = Number(dare.bountyCents ?? 0)
   const checkoutOpen = paidMode || simulated
+  const creator = String(dare.creatorName || dare.creatorHandle || '')
+  const headline = creator ? `${creator} dared you.` : "You've been dared."
 
   return (
-    <main className="dare-page px-4 py-10">
-      <div className="max-w-lg mx-auto">
-        <Link href="/" className="font-display text-lg font-extrabold" style={{ color: '#fff' }}>DARE</Link>
-        <p className="dare-kicker mt-6">Friend-funded challenge</p>
-        <h1 className="font-display text-4xl mt-2 mb-3" style={{ color: '#fff' }}>{String(dare.title)}</h1>
-        <p className="text-sm mb-5" style={{ color: '#c4bdd6' }}>{String(dare.rules)}</p>
-        <div className="grid grid-cols-3 gap-2 mb-4 text-center">
-          {[
-            ['Bounty', bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Open'],
-            ['Status', String(dare.status)],
-            ['Kind', dare.mode === 'solo' ? 'Solo' : 'Friend-funded'],
-          ].map(([label, value]) => (
-            <div key={label} className="dare-card p-3">
-              <p className="text-sm" style={{ color: '#ffffff' }}>{value}</p>
-              <p className="text-xs mt-1 dare-kicker">{label}</p>
-            </div>
-          ))}
-        </div>
-        <div className="dare-card p-4 mb-4">
-          <p className="text-sm" style={{ color: '#ffffff' }}>The doer never pays.</p>
-          <p className="text-xs mt-2" style={{ color: '#c4bdd6' }}>Anyone can open this invite. Proof videos stay private unless the doer publishes a replay after verification.</p>
-        </div>
-        {search.get('fund') === '1' && <p className="text-sm mb-3" style={{ color: '#7dffe0' }}>Fund this bounty to put it live.</p>}
-        {message && <p className="text-sm mb-3" style={{ color: '#ffb087' }}>{message}</p>}
-        {dare.mode === 'funded' && dare.status === 'open' && !viewer.isDoer && (
-          <button type="button" onClick={accept} disabled={busy} className="dare-btn w-full py-3 mb-3">
-            I will do this
-          </button>
-        )}
+    <main className="dare-page pb-28">
+      <PublicBar />
+      <div className="dare-shell-narrow py-6">
+        <p className="dare-page-h1 mb-5">{headline}</p>
+        <article className="dare-ticket p-5">
+          <div className="flex items-center justify-between gap-2">
+            <StatusTag status={String(dare.status)} />
+            <span className="font-nums">{formatCountdown(String(dare.deadlineAt ?? ''), now)}</span>
+          </div>
+          <h1 className="dare-card-title mt-4" style={{ fontSize: 'clamp(36px, 8vw, 44px)' }}>{String(dare.title)}</h1>
+          <p className="dare-bounty mt-3">{bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Open bounty'}</p>
+          <p className="text-sm mt-3">{String(dare.rules)}</p>
+          <p className="text-sm mt-2 dare-muted">You&apos;ll get a code word to show at the start.</p>
+          <p className="mt-4"><span className="dare-kicker">DOER PAYS CHF 0</span></p>
+          <p className="text-sm mt-3">The doer never pays.</p>
+          <div className="dare-perforation" aria-hidden>
+            <span className="dare-notch-left" />
+            <span className="dare-notch-right" />
+          </div>
+          <p className="text-sm dare-muted">{Number(dare.capturedFunderCount ?? 0)} funders · anyone can open this invite</p>
+        </article>
+        {search.get('fund') === '1' && <p className="text-sm mt-4 dare-ok">Fund this bounty to put it live.</p>}
+        {message && <p className="text-sm mt-3 dare-error">{message}</p>}
         {dare.mode === 'funded' && !viewer.isDoer && (dare.status === 'open' || dare.status === 'accepted') && (
-          <div className="mb-4">
-            <div className="grid grid-cols-3 gap-2 mb-2">
-              {(fees ? [fees.minBountyCents, 5000, 10000].filter((cents, index, list) => cents >= fees.minBountyCents && cents <= fees.maxBountyCents && list.indexOf(cents) === index) : [2000, 5000, 10000]).map((cents) => (
-                <button type="button" key={cents} onClick={() => setAmount(cents)} className={amount === cents ? 'dare-btn py-2 text-xs' : 'dare-btn-ghost py-2 text-xs'}>
-                  CHF {cents / 100}
+          <div className="mt-5">
+            <button type="button" className="dare-btn-ghost w-full mb-3" onClick={() => setFundOpen((open) => !open)}>
+              Add to the bounty
+            </button>
+            {fundOpen && (
+              <div>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  {(fees ? [fees.minBountyCents, 5000, 10000].filter((cents, index, list) => cents >= fees.minBountyCents && cents <= fees.maxBountyCents && list.indexOf(cents) === index) : [2000, 5000, 10000]).map((cents) => (
+                    <button type="button" key={cents} onClick={() => setAmount(cents)} className={amount === cents ? 'dare-btn' : 'dare-btn-ghost'} style={{ minHeight: 48 }}>
+                      CHF {cents / 100}
+                    </button>
+                  ))}
+                </div>
+                {dare.charity ? (
+                  <label className="flex items-center gap-2 text-sm mb-2">
+                    <input type="checkbox" checked={failOutcome === 'charity'} onChange={(event) => setFailOutcome(event.target.checked ? 'charity' : 'refund')} />
+                    If this is missed, mark the bounty for {String((dare.charity as { name: string }).name)} instead of a refund
+                  </label>
+                ) : null}
+                {fees && (
+                  <details className="dare-card p-3 mb-3 text-sm dare-muted">
+                    <summary>Fee breakdown</summary>
+                    {priceBounty(amount, fees, dare.charity ? failOutcome : 'refund').lines.map((line) => (
+                      <p key={line} className="mb-1">{line}</p>
+                    ))}
+                  </details>
+                )}
+                {signedIn && (
+                  <label className="flex items-start gap-2 text-sm mb-3">
+                    <input type="checkbox" checked={ageOk} onChange={(event) => setAgeOk(event.target.checked)} className="mt-1" />
+                    I confirm I am 18 or older.
+                  </label>
+                )}
+                <button type="button" onClick={fund} disabled={busy || !checkoutOpen} className="dare-btn-mint w-full disabled:opacity-40">
+                  {checkoutOpen ? (signedIn ? 'Pay this bounty' : 'Sign in to fund') : 'Funding opens soon'}
                 </button>
-              ))}
-            </div>
-            {dare.charity ? (
-              <label className="flex items-center gap-2 text-sm mb-2" style={{ color: '#ffffff' }}>
-                <input type="checkbox" checked={failOutcome === 'charity'} onChange={(event) => setFailOutcome(event.target.checked ? 'charity' : 'refund')} />
-                If this is missed, mark the bounty for {String((dare.charity as { name: string }).name)} instead of a refund
-              </label>
-            ) : null}
-            {fees && (
-              <div className="dare-card p-3 mb-3 text-sm" style={{ color: '#c4bdd6' }}>
-                {priceBounty(amount, fees, dare.charity ? failOutcome : 'refund').lines.map((line) => (
-                  <p key={line} className="mb-1">{line}</p>
-                ))}
               </div>
             )}
-            {signedIn && (
-              <label className="flex items-start gap-2 text-sm mb-3" style={{ color: '#e7e2f4' }}>
-                <input type="checkbox" checked={ageOk} onChange={(event) => setAgeOk(event.target.checked)} className="mt-1" />
-                I confirm I am 18 or older.
-              </label>
-            )}
-            <button type="button" onClick={fund} disabled={busy || !checkoutOpen} className="dare-btn-mint w-full py-3 disabled:opacity-40">
-              {checkoutOpen ? (signedIn ? 'Pay this bounty' : 'Sign in to fund') : 'Funding opens soon'}
-            </button>
           </div>
         )}
-        <div className="flex gap-2">
-          <button type="button" onClick={share} className="dare-btn-ghost flex-1 py-3 text-sm">{copied ? 'Copied' : 'Share'}</button>
-          <Link href={`/dare/${id}`} className="dare-btn-ghost flex-1 py-3 text-sm text-center">Open dare</Link>
+        <div className="flex gap-2 mt-4">
+          <button type="button" onClick={share} className="dare-btn-ghost flex-1">{copied ? 'Copied' : 'Share'}</button>
+          <Link href={`/dare/${id}`} className="dare-btn-ghost flex-1">Open dare</Link>
         </div>
-        <img alt="Bounty Live card" src={`/api/og?dare=${id}&format=story`} className="mt-6 mx-auto w-full max-w-xs rounded-2xl" />
+        <img alt="Bounty Live card" src={`/api/og?dare=${id}&format=story`} className="mt-6 mx-auto w-full max-w-xs" style={{ borderRadius: 12 }} />
         {dare.replayPath ? (
-          <Link href={String(dare.replayPath)} className="block text-center text-sm mt-4" style={{ color: '#d7d1ff' }}>Watch the public replay</Link>
+          <Link href={String(dare.replayPath)} className="block text-center text-sm mt-4 dare-link">Watch the public replay</Link>
         ) : null}
       </div>
+      {dare.mode === 'funded' && dare.status === 'open' && !viewer.isDoer && (
+        <div className="dare-dock">
+          <button type="button" onClick={accept} disabled={busy} className="dare-btn w-full">
+            Accept dare · CHF 0
+          </button>
+        </div>
+      )}
     </main>
   )
 }

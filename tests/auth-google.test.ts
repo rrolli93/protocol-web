@@ -81,8 +81,7 @@ describe('Google sign-in', () => {
     const button = readFileSync('app/components/GoogleButton.tsx', 'utf8')
     const deploy = readFileSync('DEPLOY.md', 'utf8')
     for (const source of [login, signup]) {
-      expect(source).toContain('DARE')
-      expect(source).toContain('Dare a friend for a good cause.')
+      expect(source).toContain('<Wordmark')
       expect(source).toContain('<GoogleButton')
       expect(source.toLowerCase()).not.toMatch(/protocol|bet on yourself|stake your future|thousands of challengers|win when you/)
     }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import Link from 'next/link'
 import AuthGuard from '@/app/components/AuthGuard'
 
 const MAX_SECONDS = 90
@@ -16,6 +17,13 @@ function pickMimeType(): string {
   ]
   if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return ''
   return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? ''
+}
+
+function clock(seconds: number) {
+  const safe = Math.max(0, seconds)
+  const mm = String(Math.floor(safe / 60)).padStart(2, '0')
+  const ss = String(safe % 60).padStart(2, '0')
+  return `${mm}:${ss}`
 }
 
 export default function ProofPage() {
@@ -139,70 +147,67 @@ export default function ProofPage() {
   }
 
   return (
-    <AuthGuard>
-      <div className="dare-page">
-        <div className="max-w-lg mx-auto px-4 py-6">
-          <p className="dare-kicker">Proof studio</p>
-          <h1 className="font-display text-4xl mt-2 mb-2" style={{ color: '#fff' }}>Record the dare</h1>
-          <p className="text-sm mb-4" style={{ color: '#c4bdd6' }}>
-            Live camera only. The code word appears when recording starts. Clips stop at {MAX_SECONDS} seconds. Gallery uploads are not accepted.
-          </p>
-          {phrase && (
-            <div className="dare-card p-4 mb-4">
-              <p className="dare-kicker">Say this in the first 10 seconds</p>
-              <p className="text-2xl font-bold mt-1" style={{ color: '#ffffff' }}>{phrase.codeWord}</p>
-              <p className="text-sm mt-2" style={{ color: '#7dffe0' }}>{phrase.gesture}</p>
-            </div>
+    <AuthGuard showNav={false}>
+      <div className="dare-page-cinema min-h-[100dvh] flex flex-col">
+        <div className="flex items-center justify-between px-4 py-3">
+          <Link href={`/dare/${id}`} className="text-white text-sm font-semibold">Close</Link>
+          <p className="font-nums text-white">{clock(elapsed)} / 01:30</p>
+        </div>
+        {phrase && (
+          <div className="dare-code-banner mx-4 mb-3">
+            <p className="text-xs font-bold uppercase">Say this in the first 10 seconds</p>
+            <strong>{phrase.codeWord}</strong>
+            <p className="font-display text-xl uppercase mt-1">{phrase.gesture}</p>
+          </div>
+        )}
+        <div className="relative flex-1 mx-auto w-full max-w-lg overflow-hidden bg-[var(--dare-cinema)] aspect-[9/16] max-h-[70dvh]">
+          {!blob && <video ref={videoRef} muted playsInline autoPlay className="w-full h-full object-cover" />}
+          {previewUrl && <video ref={previewRef} src={previewUrl} controls playsInline className="w-full h-full object-cover" />}
+        </div>
+        {error && <p className="text-sm px-4 mt-3" style={{ color: '#FFB4A8' }}>{error}</p>}
+        <p className="text-xs text-center px-4 mt-3" style={{ color: '#C8C6BE' }}>
+          Live camera only. Gallery uploads are not accepted. Clips stop at {MAX_SECONDS} seconds.
+        </p>
+        <div className="flex flex-col items-center gap-3 px-4 py-5" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+          {!recording && !blob && (
+            <button type="button" onClick={() => begin(facing)} className="dare-record" aria-label="Start camera" />
           )}
-          <div className="relative mb-4 overflow-hidden rounded-[28px] bg-black aspect-[9/16] max-h-[70vh] mx-auto">
-            {!blob && <video ref={videoRef} muted playsInline autoPlay className="w-full h-full object-cover" />}
-            {previewUrl && <video ref={previewRef} src={previewUrl} controls playsInline className="w-full h-full object-cover" />}
-            {recording && (
-              <div className="absolute top-3 left-3 right-3 flex justify-between text-xs" style={{ color: '#fff' }}>
-                <span className="dare-pill">REC {elapsed}s</span>
-                <span>{MAX_SECONDS}s max</span>
-              </div>
-            )}
-          </div>
-          {error && <p className="text-sm mb-3" style={{ color: '#ffb4bc' }}>{error}</p>}
-          <div className="flex flex-col gap-3">
-            {!recording && !blob && (
-              <button type="button" onClick={() => begin(facing)} className="dare-btn w-full py-4">Start camera</button>
-            )}
-            {!recording && !blob && (
-              <button type="button" onClick={() => { const next = facing === 'environment' ? 'user' : 'environment'; setFacing(next) }} className="dare-btn-ghost w-full py-3 text-sm">
-                Camera: {facing === 'environment' ? 'back' : 'front'}
+          {!recording && !blob && (
+            <p className="text-sm text-white">Start camera</p>
+          )}
+          {!recording && !blob && (
+            <button type="button" onClick={() => { const next = facing === 'environment' ? 'user' : 'environment'; setFacing(next) }} className="dare-btn-ghost w-full max-w-sm">
+              Camera: {facing === 'environment' ? 'back' : 'front'}
+            </button>
+          )}
+          {recording && (
+            <button type="button" onClick={stop} className="dare-btn w-full max-w-sm">Stop</button>
+          )}
+          {blob && (
+            <>
+              <label className="flex items-center gap-2 text-sm text-white">
+                <input type="checkbox" checked={makePublic} onChange={(event) => setMakePublic(event.target.checked)} />
+                After verification, allow a public replay of this clip
+              </label>
+              <button type="button" disabled={uploading} onClick={() => upload(blob)} className="dare-btn w-full max-w-sm">
+                {uploading ? 'Submitting…' : 'Submit proof'}
               </button>
-            )}
-            {recording && (
-              <button type="button" onClick={stop} className="dare-btn w-full py-4" style={{ background: '#ff6b7a' }}>Stop</button>
-            )}
-            {blob && (
-              <>
-                <label className="flex items-center gap-2 text-sm" style={{ color: '#f6f3ff' }}>
-                  <input type="checkbox" checked={makePublic} onChange={(event) => setMakePublic(event.target.checked)} />
-                  After verification, allow a public replay of this clip
-                </label>
-                <button type="button" disabled={uploading} onClick={() => upload(blob)} className="dare-btn-mint w-full py-4">
-                  {uploading ? 'Submitting…' : 'Submit this clip'}
-                </button>
-                <button type="button" onClick={() => begin(facing)} className="dare-btn-ghost w-full py-3">Retake</button>
-              </>
-            )}
-          </div>
-          {fixtures && (
-            <label className="block mt-4 text-xs" style={{ color: '#c4bdd6' }}>
-              Dev fixture
-              <select value={fixture} onChange={(event) => setFixture(event.target.value)} className="ml-2 bg-transparent">
-                <option value="">queue (default)</option>
-                <option value="pass">pass</option>
-                <option value="fail">fail</option>
-                <option value="unsure">unsure</option>
-                <option value="injection">injection</option>
-              </select>
-            </label>
+              <button type="button" onClick={() => begin(facing)} className="dare-btn-ghost w-full max-w-sm" style={{ color: '#fff', borderColor: '#fff', background: 'transparent' }}>Retake</button>
+            </>
           )}
         </div>
+        {fixtures && (
+          <label className="block px-4 pb-4 text-xs" style={{ color: '#C8C6BE' }}>
+            Dev fixture
+            <select value={fixture} onChange={(event) => setFixture(event.target.value)} className="ml-2 bg-transparent">
+              <option value="">queue (default)</option>
+              <option value="pass">pass</option>
+              <option value="fail">fail</option>
+              <option value="unsure">unsure</option>
+              <option value="injection">injection</option>
+            </select>
+          </label>
+        )}
       </div>
     </AuthGuard>
   )

@@ -3,6 +3,7 @@
 import { FormEvent, Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { safeNextPath } from '@/lib/dare/auth-google'
+import Wordmark from '@/app/components/Wordmark'
 
 function WelcomeForm() {
   const router = useRouter()
@@ -45,21 +46,21 @@ function WelcomeForm() {
   }
 
   return (
-    <main className="dare-page flex items-center justify-center px-4 py-12">
-      <form onSubmit={save} className="dare-card w-full max-w-sm p-6">
-        <p className="dare-kicker mb-2">DARE</p>
-        <h1 className="font-display text-3xl mb-2" style={{ color: '#fff' }}>Finish your profile</h1>
-        <p className="text-sm mb-4" style={{ color: '#c4bdd6' }}>Google signed you in. Pick a name and confirm you are 18 or older. Then we will take you back.</p>
-        <label className="dare-kicker block mb-1" htmlFor="welcome-handle">Name</label>
+    <main className="dare-page px-5 py-8">
+      <form onSubmit={save} className="w-full max-w-sm mx-auto">
+        <Wordmark />
+        <h1 className="dare-page-h1 mt-6 mb-2">Finish your profile.</h1>
+        <p className="text-sm mb-4 dare-muted">Google signed you in. Pick a name and confirm you are 18 or older. Then we will take you back.</p>
+        <label className="block mb-1 text-sm font-semibold" htmlFor="welcome-handle">Name</label>
         <input id="welcome-handle" aria-label="Name" value={handle} onChange={(event) => setHandle(event.target.value.toLowerCase().replace(/\s/g, ''))} required minLength={3} className="dare-input mb-3" />
-        <label className="dare-kicker block mb-1" htmlFor="welcome-dob">Date of birth</label>
+        <label className="block mb-1 text-sm font-semibold" htmlFor="welcome-dob">Date of birth</label>
         <input id="welcome-dob" aria-label="Date of birth" type="date" value={dob} onChange={(event) => setDob(event.target.value)} required className="dare-input mb-3" />
-        <label className="flex items-start gap-2 text-sm mb-4" style={{ color: '#e7e2f4' }}>
+        <label className="flex items-start gap-2 text-sm mb-4">
           <input type="checkbox" checked={ageOk} onChange={(event) => setAgeOk(event.target.checked)} className="mt-1" />
           I confirm I am 18 or older.
         </label>
-        {error && <p className="text-sm mb-3" style={{ color: '#ffb4bc' }}>{error}</p>}
-        <button className="dare-btn w-full py-3">Continue</button>
+        {error && <p className="text-sm mb-3 dare-error">{error}</p>}
+        <button className="dare-btn w-full">Continue</button>
       </form>
     </main>
   )

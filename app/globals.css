@@ -1,16 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Syne", "Inter", sans-serif;
-  --font-sans: "Inter", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-  --color-protocol-bg: #07060d;
-  --color-protocol-card: #12101c;
-  --color-protocol-border: #2a2640;
-  --color-protocol-primary: #8b7cff;
-  --color-protocol-success: #3dffb0;
-  --color-protocol-error: #ff6b7a;
-  --color-protocol-muted: #c4bdd6;
+  --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-jakarta), "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-dare-canvas: #F6F5F0;
+  --color-dare-surface: #FFFFFF;
+  --color-dare-well: #EEECE4;
+  --color-dare-cinema: #0A0A0C;
+  --color-dare-ink: #111110;
+  --color-dare-muted: #5E5D57;
+  --color-dare-signal: #FF3B1D;
+  --color-dare-signal-press: #E02E12;
+  --color-dare-bib: #FFE047;
+  --color-dare-line: #DDD9CF;
+  --color-dare-live: #B8220A;
+  --color-dare-live-fill: #FFF0EC;
+  --color-dare-won: #066639;
+  --color-dare-won-fill: #E6F8EF;
+  --color-dare-won-solid: #00A859;
+  --color-dare-missed: #484750;
+  --color-dare-missed-fill: #ECEAE4;
+  --color-dare-error: #D92D20;
+}
+
+:root {
+  --dare-canvas: #F6F5F0;
+  --dare-surface: #FFFFFF;
+  --dare-well: #EEECE4;
+  --dare-cinema: #0A0A0C;
+  --dare-ink: #111110;
+  --dare-muted: #5E5D57;
+  --dare-signal: #FF3B1D;
+  --dare-signal-press: #E02E12;
+  --dare-bib: #FFE047;
+  --dare-line: #DDD9CF;
+  --dare-live: #B8220A;
+  --dare-live-fill: #FFF0EC;
+  --dare-won: #066639;
+  --dare-won-fill: #E6F8EF;
+  --dare-won-solid: #00A859;
+  --dare-missed: #484750;
+  --dare-missed-fill: #ECEAE4;
+  --dare-error: #D92D20;
+  --dare-radius-btn: 8px;
+  --dare-radius-card: 12px;
+  --dare-radius-tag: 4px;
+  --dare-gutter: 20px;
 }
 
 @layer base {
@@ -18,65 +54,158 @@
 
   html, body {
     min-height: 100%;
-    background: #07060d;
-    color: #f6f3ff;
+    background: var(--dare-canvas);
+    color: var(--dare-ink);
     overflow-x: clip;
   }
 
   body {
-    font-family: Inter, sans-serif;
-    background-image:
-      radial-gradient(900px 520px at 88% -12%, rgba(139, 124, 255, 0.34), transparent 58%),
-      radial-gradient(680px 420px at -12% 18%, rgba(61, 255, 176, 0.09), transparent 55%),
-      radial-gradient(500px 320px at 50% 120%, rgba(108, 99, 255, 0.16), transparent 60%);
-    background-attachment: scroll;
+    font-family: var(--font-jakarta), "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
   }
 
-  ::selection { background: rgba(139, 124, 255, 0.45); color: #fff; }
+  ::selection { background: var(--dare-bib); color: var(--dare-ink); }
 
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #d9d2ff;
+    outline: 2px solid var(--dare-ink);
     outline-offset: 3px;
   }
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #2c2842; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb { background: var(--dare-line); border-radius: 4px; }
 }
 
-.font-display { font-family: Syne, Inter, sans-serif; letter-spacing: -0.035em; }
-.font-mono-protocol { font-family: "JetBrains Mono", monospace; }
+.font-display {
+  font-family: var(--font-barlow), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+.font-nums {
+  font-family: var(--font-barlow), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.font-code {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-weight: 600;
+}
+.font-mono-protocol { font-family: var(--font-jetbrains), ui-monospace, monospace; font-weight: 600; }
+
+.dare-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-family: var(--font-barlow), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--dare-ink);
+  text-decoration: none;
+}
+.dare-wordmark-cinema { color: #fff; }
+.dare-wordmark-pin {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--dare-signal);
+  margin-bottom: 2px;
+}
 
 .dare-kicker {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.22em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #c9c2ff;
+  color: var(--dare-ink);
+  background: var(--dare-bib);
+  border-radius: var(--dare-radius-tag);
+  padding: 4px 8px;
 }
 
-.dare-muted { color: #c4bdd6; }
-.dare-page { min-height: 100vh; }
+.dare-muted { color: var(--dare-muted); }
+.dare-page {
+  min-height: 100dvh;
+  background: var(--dare-canvas);
+  color: var(--dare-ink);
+}
+.dare-page-cinema {
+  min-height: 100dvh;
+  background: var(--dare-cinema);
+  color: #fff;
+}
+.dare-shell {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding-left: var(--dare-gutter);
+  padding-right: var(--dare-gutter);
+}
+.dare-shell-narrow {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding-left: var(--dare-gutter);
+  padding-right: var(--dare-gutter);
+}
 
 .dare-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 22px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  background: var(--dare-surface);
+  border: 1.5px solid var(--dare-line);
+  border-radius: var(--dare-radius-card);
+  box-shadow: 0 2px 0 var(--dare-line);
 }
-
 .dare-card-link {
-  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.dare-card-link:hover {
-  transform: translateY(-2px);
-  border-color: rgba(139, 124, 255, 0.55);
-  box-shadow: 0 22px 60px rgba(108, 99, 255, 0.18);
+.dare-card-link:active { transform: scale(0.97); }
+
+.dare-ticket {
+  position: relative;
+  background: var(--dare-surface);
+  border: 2px solid var(--dare-ink);
+  border-radius: var(--dare-radius-card);
+  box-shadow: 4px 4px 0 var(--dare-ink);
+  overflow: visible;
 }
+.dare-ticket-featured { transform: rotate(-1.5deg); }
+.dare-perforation {
+  position: relative;
+  height: 18px;
+  margin: 8px 0;
+}
+.dare-perforation::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 50%;
+  border-top: 2px dashed var(--dare-line);
+}
+.dare-notch-left,
+.dare-notch-right {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  background: var(--dare-canvas);
+  border: 2px solid var(--dare-ink);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.dare-notch-left { left: -11px; }
+.dare-notch-right { right: -11px; }
 
 .dare-btn,
 .dare-btn-ghost,
@@ -86,87 +215,127 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 999px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  transition: transform 150ms ease, filter 150ms ease, background 150ms ease;
+  min-height: 52px;
+  border-radius: var(--dare-radius-btn);
+  font-family: var(--font-jakarta), sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-decoration: none;
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), background 120ms ease;
 }
-.dare-btn:hover,
-.dare-btn-ghost:hover,
-.dare-btn-mint:hover,
-.dare-btn-google:hover { transform: translateY(-1px); }
 .dare-btn:active,
 .dare-btn-ghost:active,
-.dare-btn-mint:active { transform: translateY(0); }
+.dare-btn-mint:active,
+.dare-btn-google:active { transform: scale(0.97); }
 .dare-btn:disabled,
 .dare-btn-mint:disabled,
-.dare-btn-google:disabled { opacity: 0.45; transform: none; cursor: not-allowed; }
+.dare-btn-google:disabled,
+.dare-btn-ghost:disabled { opacity: 0.45; transform: none; cursor: not-allowed; }
 
 .dare-btn {
-  background: linear-gradient(180deg, #b1a6ff 0%, #6d63ff 100%);
+  background: var(--dare-signal);
   color: #fff;
-  box-shadow: 0 10px 30px rgba(109, 99, 255, 0.38);
+  border: 0;
 }
+.dare-btn:hover { background: var(--dare-signal-press); }
 .dare-btn-mint {
-  background: linear-gradient(180deg, #7dffe0, #14e6a0);
-  color: #062117;
-  box-shadow: 0 10px 28px rgba(20, 230, 160, 0.22);
+  background: var(--dare-won-solid);
+  color: #fff;
+  border: 0;
 }
 .dare-btn-ghost {
-  background: rgba(255, 255, 255, 0.03);
-  color: #f6f3ff;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--dare-surface);
+  color: var(--dare-ink);
+  border: 2px solid var(--dare-ink);
 }
 .dare-btn-google {
   width: 100%;
   padding: 0.85rem 1rem;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(177, 166, 255, 0.55);
-  font-family: "JetBrains Mono", monospace;
+  color: var(--dare-ink);
+  background: var(--dare-surface);
+  border: 2px solid var(--dare-ink);
+  font-family: var(--font-jakarta), sans-serif;
+}
+.dare-link {
+  color: var(--dare-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
 }
 
 .dare-input {
   width: 100%;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(0, 0, 0, 0.35);
-  color: #fff;
+  min-height: 48px;
+  border-radius: var(--dare-radius-btn);
+  border: 1.5px solid var(--dare-line);
+  background: var(--dare-surface);
+  color: var(--dare-ink);
   padding: 0.75rem 0.9rem;
-  font-size: 0.95rem;
+  font-size: 16px;
+  font-family: var(--font-jakarta), sans-serif;
 }
-.dare-input::placeholder { color: #8f88a6; }
+.dare-input::placeholder { color: var(--dare-muted); }
+textarea.dare-input { min-height: 120px; }
 
 .dare-nav {
   position: sticky;
   top: 0;
   z-index: 40;
-  backdrop-filter: blur(18px);
-  background: rgba(7, 6, 13, 0.72);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--dare-canvas);
+  border-bottom: 1.5px solid var(--dare-line);
+}
+.dare-topbar {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 var(--dare-gutter);
+  padding-top: env(safe-area-inset-top);
 }
 
-.dare-pill {
+.dare-pill,
+.dare-status,
+.dare-chip,
+.dare-tag {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  border-radius: 999px;
-  padding: 3px 9px 3px 8px;
-  background: rgba(139, 124, 255, 0.16);
-  color: #ebe7ff;
-  border: 1px solid rgba(177, 166, 255, 0.45);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  gap: 6px;
+  border-radius: var(--dare-radius-tag);
+  padding: 4px 8px;
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
-.dare-pill::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 99px;
-  background: #3dffb0;
-  box-shadow: 0 0 8px #3dffb0;
+.dare-pill {
+  background: var(--dare-bib);
+  color: var(--dare-ink);
+  border: 0;
+}
+.dare-chip {
+  background: var(--dare-well);
+  color: var(--dare-ink);
+  border: 1.5px solid var(--dare-line);
+  min-height: 40px;
+  cursor: pointer;
+}
+.dare-chip[aria-pressed="true"],
+.dare-chip.is-on {
+  border-color: var(--dare-ink);
+  background: var(--dare-surface);
+  box-shadow: 2px 2px 0 var(--dare-ink);
+}
+.dare-status-live { background: var(--dare-live-fill); color: var(--dare-live); }
+.dare-status-won { background: var(--dare-won-fill); color: var(--dare-won); }
+.dare-status-missed { background: var(--dare-missed-fill); color: var(--dare-missed); }
+.dare-status {
+  background: var(--dare-well);
+  color: var(--dare-ink);
+  border: 0;
 }
 
 .dare-testbar {
@@ -175,94 +344,292 @@
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: rgba(8, 7, 14, 0.88);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: #d5cee8;
+  background: var(--dare-well);
+  border-bottom: 1.5px solid var(--dare-line);
+  color: var(--dare-ink);
   font-size: 12px;
 }
-.dare-chip {
-  border-radius: 999px;
-  padding: 3px 10px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-}
-.dare-chip:hover { border-color: rgba(177, 166, 255, 0.6); }
 
-.dare-bar {
-  height: 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-.dare-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #6d63ff, #3dffb0);
-}
-
-.dare-status {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #d7fff1;
-  background: rgba(61, 255, 176, 0.1);
-  border: 1px solid rgba(61, 255, 176, 0.28);
-  border-radius: 999px;
-  padding: 4px 8px;
-  white-space: nowrap;
-}
+.dare-bar { display: none; }
 
 .dare-empty {
-  position: relative;
-  overflow: hidden;
   text-align: center;
   padding: 48px 24px;
 }
-.dare-orb {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 18px;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 30% 30%, #fff, transparent 28%),
-    linear-gradient(145deg, #b1a6ff, #4d3dff 55%, #1a1430 140%);
-  box-shadow: 0 0 0 10px rgba(139, 124, 255, 0.12), 0 20px 50px rgba(109, 99, 255, 0.4);
-  animation: float 4.5s ease-in-out infinite;
+
+.dare-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: var(--font-barlow), sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+}
+.dare-stamp-won { color: var(--dare-won); background: var(--dare-won-fill); }
+.dare-stamp-missed { color: var(--dare-missed); background: var(--dare-missed-fill); }
+.dare-stamp-live { color: var(--dare-live); background: var(--dare-live-fill); }
+
+.dare-hero {
+  padding-top: 20px;
+  padding-bottom: 32px;
+}
+.dare-hero-h1 {
+  font-family: var(--font-barlow), sans-serif;
+  font-weight: 800;
+  font-size: clamp(44px, 12.5vw, 72px);
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--dare-ink);
+  text-wrap: balance;
+  max-width: 100%;
+}
+.dare-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.dare-ticket-body { padding: 14px 14px 8px; }
+.dare-ticket-count {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+.dare-ticket-money {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.dare-ticket-bounty { font-size: clamp(44px, 8vw, 56px); }
+.dare-ticket-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px 14px 14px;
+}
+.dare-page-h1 {
+  font-family: var(--font-barlow), sans-serif;
+  font-weight: 800;
+  font-size: clamp(40px, 8vw, 56px);
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--dare-ink);
+  text-wrap: balance;
+}
+.dare-card-title {
+  font-family: var(--font-barlow), sans-serif;
+  font-weight: 800;
+  font-size: clamp(28px, 6vw, 32px);
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--dare-ink);
+}
+.dare-bounty {
+  font-family: var(--font-barlow), sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(56px, 12vw, 72px);
+  line-height: 0.9;
+  color: var(--dare-signal);
 }
 
-.dare-hero-mark {
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
+.dare-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--dare-well);
+  border: 1.5px solid var(--dare-line);
+  border-radius: var(--dare-radius-btn);
+}
+.dare-segment button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dare-muted);
+  font-weight: 700;
+  font-size: 13px;
+}
+.dare-segment button[aria-pressed="true"] {
+  background: var(--dare-surface);
+  color: var(--dare-ink);
+  box-shadow: 0 1px 0 var(--dare-line);
+}
+
+.dare-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  padding: 12px var(--dare-gutter);
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  background: var(--dare-canvas);
+  border-top: 1.5px solid var(--dare-line);
+}
+.dare-dock .dare-btn,
+.dare-dock .dare-btn-ghost { flex: 1; }
+
+.dare-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  background: var(--dare-surface);
+  border-top: 1.5px solid var(--dare-line);
+}
+.dare-tabbar a,
+.dare-tabbar span {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--dare-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.dare-tabbar a[aria-current="page"] { color: var(--dare-ink); }
+.dare-tabbar .dare-tab-create {
+  background: var(--dare-signal);
+  color: #fff;
+  border-radius: var(--dare-radius-btn);
+}
+.dare-has-tabs { padding-bottom: 84px; }
+
+.dare-steps {
+  display: flex;
+  gap: 6px;
+}
+.dare-steps span {
+  flex: 1;
+  height: 4px;
+  background: var(--dare-line);
+  border-radius: 2px;
+}
+.dare-steps span.is-on { background: var(--dare-ink); }
+
+.dare-error { color: var(--dare-error); }
+.dare-ok { color: var(--dare-won); }
+.dare-legal-note {
+  font-size: 12px;
+  padding: 10px 12px;
+  border-radius: var(--dare-radius-btn);
+  color: var(--dare-ink);
+  background: var(--dare-bib);
+}
+
+.dare-spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--dare-line);
+  border-top-color: var(--dare-signal);
+  animation: spin 0.8s linear infinite;
+}
+
+.dare-media-panel {
+  aspect-ratio: 16 / 10;
+  background: var(--dare-cinema);
+  color: #fff;
   display: grid;
   place-items: center;
-  background: linear-gradient(160deg, #d7d1ff, #6d63ff);
-  box-shadow: 0 0 0 8px rgba(139, 124, 255, 0.12), 0 16px 40px rgba(109, 99, 255, 0.45);
-  color: #140f2e;
-  font-family: Syne, sans-serif;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.dare-media-run { background: #121210; }
+.dare-media-pushups { background: #16100e; }
+.dare-media-plunge { background: #0c1418; }
+.dare-viewfinder { min-height: 148px; }
+.dare-vf-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+}
+.dare-vf-tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+.dare-vf-tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+.dare-vf-bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
+.dare-vf-br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+.dare-vf-top {
+  position: absolute;
+  top: 12px;
+  left: 36px;
+  right: 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.dare-vf-rec {
+  color: #fff;
+  background: var(--dare-signal);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.dare-vf-frame {
+  font-family: var(--font-barlow), sans-serif;
   font-weight: 800;
+  font-size: 28px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.dare-vf-code {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: var(--dare-bib);
+  color: var(--dare-ink);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.glow-primary { box-shadow: 0 0 80px 20px rgba(109, 99, 255, 0.2); }
-.card-hover { transition: transform 160ms ease, border-color 160ms ease; }
-.card-hover:hover { border-color: rgba(139, 124, 255, 0.45); transform: translateY(-2px); }
-
-.rise { animation: rise 0.7s ease both; }
-.rise-2 { animation-delay: 0.08s; }
-.rise-3 { animation-delay: 0.16s; }
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+.dare-record {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: var(--dare-signal);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.18);
 }
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+
+.dare-code-banner {
+  background: var(--dare-bib);
+  color: var(--dare-ink);
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: var(--dare-radius-tag);
+}
+.dare-code-banner strong {
+  display: block;
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: 0.04em;
 }
 
 .sr-only {
@@ -276,8 +643,38 @@
   white-space: nowrap;
   border: 0;
 }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes stamp-in {
+  from { transform: rotate(-8deg) scale(1.15); }
+  to { transform: rotate(-8deg) scale(1); }
+}
+.dare-stamp-animate { animation: stamp-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@media (min-width: 1024px) {
+  .dare-hero { padding-top: 16px; padding-bottom: 24px; }
+  .dare-media-panel { aspect-ratio: 2 / 1; max-height: 168px; }
+  .dare-ticket-featured { transform: rotate(-1deg); }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .dare-hero { padding-top: 10px; }
+  .dare-hero-h1 { font-size: 56px; }
+  .dare-media-panel { max-height: 132px; }
+  .dare-ticket-count { font-size: 20px; margin-bottom: 8px; }
+  .dare-ticket-body { padding-top: 10px; }
+  .dare-ticket-featured { transform: none; }
+}
+@media (max-width: 767px) {
+  .dare-tabbar { display: grid; }
+  .dare-ticket-featured { transform: none; }
+  .dare-hero { padding-top: 16px; }
+}
+@media (min-width: 768px) {
+  .dare-has-tabs { padding-bottom: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .rise, .dare-orb, .dare-card-link, .dare-btn, .dare-btn-ghost, .dare-btn-mint, .dare-btn-google {
+  .dare-card-link, .dare-btn, .dare-btn-ghost, .dare-btn-mint, .dare-btn-google, .dare-stamp-animate, .dare-spinner {
     animation: none !important;
     transition: none !important;
   }

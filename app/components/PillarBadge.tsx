@@ -12,7 +12,7 @@ export default function PillarBadge({ pillar, size = 'md', showLabel = true }: P
   const found = PILLARS.find(p => p.key === pillar.toLowerCase())
   const emoji = found?.emoji ?? '🏆'
   const label = found?.label ?? pillar
-  const color = found?.color ?? '#6C63FF'
+  const color = found?.color ?? '#FF3B1D'
 
   const sizeClasses = {
     sm: 'text-xs px-2 py-0.5 gap-1',
