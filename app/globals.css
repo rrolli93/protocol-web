@@ -389,11 +389,14 @@ textarea.dare-input { min-height: 120px; }
   text-wrap: balance;
   max-width: 100%;
 }
+.dare-hero-ticket { min-width: 0; }
 .dare-hero-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 .dare-ticket-body { padding: 14px 14px 8px; }
 .dare-ticket-count {
@@ -406,8 +409,10 @@ textarea.dare-input { min-height: 120px; }
   justify-content: space-between;
   gap: 12px;
   margin-top: 8px;
+  flex-wrap: nowrap;
+  min-height: 44px;
 }
-.dare-ticket-bounty { font-size: clamp(44px, 8vw, 56px); }
+.dare-ticket-bounty { font-size: clamp(44px, 8vw, 56px); flex-shrink: 0; }
 .dare-ticket-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -578,12 +583,14 @@ textarea.dare-input { min-height: 120px; }
   font-size: 12px;
   font-weight: 700;
 }
-.dare-vf-rec {
+.dare-vf-rec,
+.dare-vf-settled {
   color: #fff;
-  background: var(--dare-signal);
   border-radius: 4px;
   padding: 2px 6px;
 }
+.dare-vf-rec { background: var(--dare-signal); }
+.dare-vf-settled { background: var(--dare-won-solid); }
 .dare-vf-frame {
   font-family: var(--font-barlow), sans-serif;
   font-weight: 800;
@@ -667,7 +674,42 @@ textarea.dare-input { min-height: 120px; }
 @media (max-width: 767px) {
   .dare-tabbar { display: grid; }
   .dare-ticket-featured { transform: none; }
-  .dare-hero { padding-top: 16px; }
+  .dare-hero { padding-top: 12px; padding-bottom: 20px; }
+  .dare-hero > * { min-width: 0; }
+  .dare-hero-ticket {
+    display: flex;
+    flex-direction: column;
+  }
+  .dare-hero-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    order: 2;
+    margin-top: 10px;
+    margin-bottom: 0;
+    padding-bottom: 2px;
+  }
+  .dare-hero-chips::-webkit-scrollbar { display: none; }
+  .dare-hero-chips .dare-chip { flex: 0 0 auto; }
+  .dare-ticket-featured { order: 1; }
+  .dare-ticket-body { padding: 10px 12px 6px; }
+  .dare-viewfinder { min-height: 124px; }
+  .dare-media-panel { max-height: 132px; }
+  .dare-ticket-count { margin-bottom: 6px; font-size: 20px; }
+  .dare-vf-frame { font-size: 22px; }
+  .dare-vf-code {
+    padding: 4px 8px;
+    white-space: nowrap;
+    font-size: 10px;
+    gap: 6px;
+  }
+  .dare-card-title { font-size: 26px; }
+  .dare-ticket-tabs { padding-top: 6px; padding-bottom: 10px; }
+  .dare-ticket-bounty { font-size: 36px; }
+  .dare-ticket-money .dare-tag { font-size: 10px; padding: 4px 6px; }
 }
 @media (min-width: 768px) {
   .dare-has-tabs { padding-bottom: 0; }

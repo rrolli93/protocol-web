@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import AuthGuard from '@/app/components/AuthGuard'
 import StatusTag from '@/app/components/StatusTag'
-import { formatChfAmount, formatCountdown } from '@/lib/dare/ui'
+import { formatChfAmount, formatTicketClock } from '@/lib/dare/ui'
 
 export default function DarePage() {
   const params = useParams<{ id: string }>()
@@ -90,7 +90,7 @@ export default function DarePage() {
           <article className="dare-ticket p-5 mb-5">
             <div className="flex items-center justify-between gap-2">
               <StatusTag status={String(dare.status)} />
-              <span className="font-nums">{formatCountdown(String(dare.deadlineAt ?? ''), now)}</span>
+              <span className="font-nums">{formatTicketClock(String(dare.status ?? ''), String(dare.deadlineAt ?? ''), now)}</span>
             </div>
             <h1 className="dare-card-title mt-4">{String(dare.title)}</h1>
             <p className="dare-bounty mt-3">{bountyLabel}</p>
