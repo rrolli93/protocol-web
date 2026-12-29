@@ -24,7 +24,7 @@ export default function ConnectMockPage() {
         <Wordmark />
         <h1 className="dare-page-h1 mt-6 mb-3">Payout setup</h1>
         <p className="text-sm mb-4 dare-muted">
-          This local stand-in marks the payout account ready. Hosted Stripe onboarding is used when keys are configured.
+          This step marks the payout account ready so you can keep testing. Hosted payout setup is used when payments are open.
         </p>
         {error && <p className="text-sm mb-3 dare-error">{error}</p>}
         <button type="button" onClick={finish} className="dare-btn w-full">Mark account ready</button>

@@ -12,7 +12,8 @@ const PRESETS = [
     minutes: 22,
     proof: 'Start + finish proof',
     media: 'dare-media-run',
-    panel: '10K · DAWN',
+    frame: 'START + FINISH',
+    code: 'NORTH GATE',
   },
   {
     key: 'pushups',
@@ -23,7 +24,8 @@ const PRESETS = [
     minutes: 10,
     proof: 'Live camera proof',
     media: 'dare-media-pushups',
-    panel: '100 · UNBROKEN',
+    frame: 'FULL BODY',
+    code: 'HOLD LINE',
   },
   {
     key: 'plunge',
@@ -34,7 +36,8 @@ const PRESETS = [
     minutes: 5,
     proof: 'Live camera proof',
     media: 'dare-media-plunge',
-    panel: '3 MIN · COLD',
+    frame: 'TIMER IN FRAME',
+    code: 'COLD START',
   },
 ] as const
 
@@ -48,6 +51,12 @@ function formatTick(totalSeconds: number) {
   return `${hours}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`
 }
 
+const BADGE: Record<Stamp, { label: string; className: string }> = {
+  live: { label: '● LIVE', className: 'dare-status dare-status-live' },
+  won: { label: 'WON', className: 'dare-status dare-status-won' },
+  missed: { label: 'MISSED', className: 'dare-status dare-status-missed' },
+}
+
 export default function LiveDareTicket() {
   const [index, setIndex] = useState(0)
   const [stamp, setStamp] = useState<Stamp>('live')
@@ -58,6 +67,7 @@ export default function LiveDareTicket() {
   const startSeconds = preset.hours * 3600 + preset.minutes * 60 + 9
   const elapsed = Math.floor((now - started) / 1000)
   const remaining = startSeconds - elapsed
+  const badge = BADGE[stamp]
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
@@ -81,8 +91,8 @@ export default function LiveDareTicket() {
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap gap-2 mb-3">
+    <div className="dare-hero-ticket">
+      <div className="dare-hero-chips">
         {PRESETS.map((item, itemIndex) => (
           <button
             key={item.key}
@@ -96,22 +106,35 @@ export default function LiveDareTicket() {
         ))}
       </div>
       <article className="dare-ticket dare-ticket-featured" aria-label="Example live dare ticket">
-        <div className="p-4 pb-2">
-          <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="dare-ticket-body">
+          <div className="flex items-center justify-between gap-2 mb-2">
             <span className="dare-kicker">EXAMPLE</span>
-            <span className="dare-status dare-status-live">● LIVE</span>
+            <span className={badge.className}>{badge.label}</span>
           </div>
-          <p className="font-nums text-2xl mb-3" aria-live="polite">{formatTick(remaining)}</p>
-          <div className={`dare-media-panel ${preset.media}`}>
-            <p className="font-display text-4xl px-4 text-center">{preset.panel}</p>
-            <span className="dare-kicker absolute left-3 bottom-3">CODE WORD · 1 TAKE</span>
+          <p className="font-nums dare-ticket-count" aria-live="polite">{formatTick(remaining)}</p>
+          <div className={`dare-media-panel dare-viewfinder ${preset.media}`}>
+            <span className="dare-vf-corner dare-vf-tl" aria-hidden />
+            <span className="dare-vf-corner dare-vf-tr" aria-hidden />
+            <span className="dare-vf-corner dare-vf-bl" aria-hidden />
+            <span className="dare-vf-corner dare-vf-br" aria-hidden />
+            <div className="dare-vf-top">
+              <span className="dare-vf-rec">REC</span>
+              <span className="font-nums">00:12 / 01:30</span>
+            </div>
+            <p className="dare-vf-frame">{preset.frame}</p>
+            <div className="dare-vf-code">
+              <span>CODE WORD</span>
+              <strong className="font-code">{preset.code}</strong>
+            </div>
           </div>
-          <h2 className="dare-card-title mt-4">{preset.title}</h2>
-          <p className="dare-muted text-sm mt-2">A friend dared a friend. Demo ticket, not a real dare.</p>
-          <p className="dare-bounty mt-3">CHF {preset.bounty}</p>
-          <p className="mt-2"><span className="dare-tag dare-status">{preset.proof}</span></p>
+          <h2 className="dare-card-title mt-3">{preset.title}</h2>
+          <p className="dare-muted text-sm mt-1">A friend dared a friend. Example ticket, not a real dare.</p>
+          <div className="dare-ticket-money">
+            <p className="dare-bounty dare-ticket-bounty">CHF {preset.bounty}</p>
+            <span className="dare-tag dare-status">{preset.proof}</span>
+          </div>
           {stamp !== 'live' && (
-            <p className="mt-4">
+            <p className="mt-3">
               <span className={`dare-stamp dare-stamp-animate ${stamp === 'won' ? 'dare-stamp-won' : 'dare-stamp-missed'}`}>
                 {stamp === 'won' ? `PAID CHF ${preset.bounty}` : 'REFUNDED'}
               </span>
@@ -122,7 +145,7 @@ export default function LiveDareTicket() {
           <span className="dare-notch-left" />
           <span className="dare-notch-right" />
         </div>
-        <div className="grid grid-cols-3 gap-2 p-4 pt-1">
+        <div className="dare-ticket-tabs">
           {([
             ['live', 'Live'],
             ['won', 'Won'],

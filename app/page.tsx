@@ -36,23 +36,19 @@ export default function LandingPage() {
     <main className="dare-page">
       <PublicBar />
 
-      <section className="dare-shell pt-8 pb-12 md:pt-14 md:pb-20 grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-start">
+      <section className="dare-shell dare-hero grid lg:grid-cols-[1.05fr_0.95fr] gap-6 lg:gap-8 items-start">
         <div>
           <p className="dare-kicker">FRIEND-FUNDED CHALLENGES</p>
-          <h1 className="dare-hero-h1 mt-4 mb-5">Put money on a friend.</h1>
-          <p className="text-[17px] md:text-xl max-w-xl dare-muted">
+          <h1 className="dare-hero-h1 mt-3 mb-3">Put money on a friend.</h1>
+          <p className="text-[17px] md:text-lg max-w-xl dare-muted">
             They do the dare. You put up the CHF. The doer never pays. Video proof decides.
           </p>
-          <div className="mt-8 hidden lg:block">
-            <Link href={createHref} className="dare-btn px-6">Dare a friend →</Link>
-            <p className="text-sm dare-muted mt-3">The doer pays CHF 0.</p>
+          <div className="mt-5">
+            <Link href={createHref} className="dare-btn w-full lg:w-auto px-6">Dare a friend →</Link>
+            <p className="text-sm dare-muted mt-2">The doer pays CHF 0.</p>
           </div>
         </div>
         <LiveDareTicket />
-        <div className="lg:hidden">
-          <Link href={createHref} className="dare-btn w-full">Dare a friend →</Link>
-          <p className="text-sm dare-muted mt-3 text-center">The doer pays CHF 0.</p>
-        </div>
       </section>
 
       <section className="dare-shell pb-12">
@@ -91,7 +87,7 @@ export default function LandingPage() {
         <form onSubmit={join} className="dare-card p-5 md:p-6">
           <h2 className="font-display text-3xl uppercase mb-1">Early access</h2>
           <p className="text-sm mb-4 dare-muted">
-            18+ only. The service fee is shown before anyone pays. Paid mode stays off until a Stripe test key is enabled.
+            18+ only. This beta runs free verified challenges. Paid bounties come later. The doer never pays.
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
             <label className="sr-only" htmlFor="waitlist-email">Email</label>

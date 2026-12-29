@@ -34,7 +34,7 @@ function MockCheckout() {
         <Wordmark />
         <p className="dare-kicker mt-5 mb-2">Local checkout</p>
         <h1 className="dare-page-h1 mb-3">Confirm payment</h1>
-        <p className="text-sm mb-4 dare-muted">No card is charged on this local path.</p>
+        <p className="text-sm mb-4 dare-muted">No card is charged for this confirmation.</p>
         {error && <p className="text-sm mb-3 dare-error">{error}</p>}
         <button type="button" onClick={pay} disabled={busy || !sessionId} className="dare-btn w-full disabled:opacity-40">
           {busy ? 'Paying…' : 'Confirm'}
