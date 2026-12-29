@@ -56,7 +56,7 @@ function LoginForm() {
           </div>
           <div>
             <label htmlFor="login-password" className="block mb-1.5 text-sm font-semibold">Password</label>
-            <input id="login-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="••••••••" className="dare-input" />
+            <input id="login-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Your password" className="dare-input" />
           </div>
           {notice && <p className="text-sm dare-ok" role="status">{notice}</p>}
           {error && <p className="text-sm dare-error" role="alert">{error}</p>}

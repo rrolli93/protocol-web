@@ -68,6 +68,7 @@ export default function LiveDareTicket() {
   const elapsed = Math.floor((now - started) / 1000)
   const remaining = startSeconds - elapsed
   const badge = BADGE[stamp]
+  const won = stamp === 'won'
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
@@ -111,15 +112,24 @@ export default function LiveDareTicket() {
             <span className="dare-kicker">EXAMPLE</span>
             <span className={badge.className}>{badge.label}</span>
           </div>
-          <p className="font-nums dare-ticket-count" aria-live="polite">{formatTick(remaining)}</p>
+          <p className="font-nums dare-ticket-count" aria-live="polite">{won ? 'SETTLED' : formatTick(remaining)}</p>
           <div className={`dare-media-panel dare-viewfinder ${preset.media}`}>
             <span className="dare-vf-corner dare-vf-tl" aria-hidden />
             <span className="dare-vf-corner dare-vf-tr" aria-hidden />
             <span className="dare-vf-corner dare-vf-bl" aria-hidden />
             <span className="dare-vf-corner dare-vf-br" aria-hidden />
             <div className="dare-vf-top">
-              <span className="dare-vf-rec">REC</span>
-              <span className="font-nums">00:12 / 01:30</span>
+              {won ? (
+                <>
+                  <span className="dare-vf-settled">SETTLED</span>
+                  <span className="font-nums">01:30</span>
+                </>
+              ) : (
+                <>
+                  <span className="dare-vf-rec">REC</span>
+                  <span className="font-nums">00:12 / 01:30</span>
+                </>
+              )}
             </div>
             <p className="dare-vf-frame">{preset.frame}</p>
             <div className="dare-vf-code">
@@ -131,13 +141,15 @@ export default function LiveDareTicket() {
           <p className="dare-muted text-sm mt-1">A friend dared a friend. Example ticket, not a real dare.</p>
           <div className="dare-ticket-money">
             <p className="dare-bounty dare-ticket-bounty">CHF {preset.bounty}</p>
-            <span className="dare-tag dare-status">{preset.proof}</span>
+            {won ? (
+              <span className="dare-stamp dare-stamp-animate dare-stamp-won">PAID CHF {preset.bounty}</span>
+            ) : (
+              <span className="dare-tag dare-status">{preset.proof}</span>
+            )}
           </div>
-          {stamp !== 'live' && (
+          {stamp === 'missed' && (
             <p className="mt-3">
-              <span className={`dare-stamp dare-stamp-animate ${stamp === 'won' ? 'dare-stamp-won' : 'dare-stamp-missed'}`}>
-                {stamp === 'won' ? `PAID CHF ${preset.bounty}` : 'REFUNDED'}
-              </span>
+              <span className="dare-stamp dare-stamp-animate dare-stamp-missed">REFUNDED</span>
             </p>
           )}
         </div>

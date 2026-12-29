@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { priceBounty, type FeeConfig } from '@/lib/dare/money'
 import type { FailOutcome } from '@/lib/dare/types'
-import { formatCountdown } from '@/lib/dare/ui'
+import { formatTicketClock } from '@/lib/dare/ui'
 import PublicBar from '@/app/components/PublicBar'
 import StatusTag from '@/app/components/StatusTag'
 
@@ -141,7 +141,7 @@ function InviteInner() {
         <article className="dare-ticket p-5">
           <div className="flex items-center justify-between gap-2">
             <StatusTag status={String(dare.status)} />
-            <span className="font-nums">{formatCountdown(String(dare.deadlineAt ?? ''), now)}</span>
+            <span className="font-nums">{formatTicketClock(String(dare.status ?? ''), String(dare.deadlineAt ?? ''), now)}</span>
           </div>
           <h1 className="dare-card-title mt-4" style={{ fontSize: 'clamp(36px, 8vw, 44px)' }}>{String(dare.title)}</h1>
           <p className="dare-bounty mt-3">{bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Open bounty'}</p>

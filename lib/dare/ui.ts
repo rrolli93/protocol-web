@@ -39,6 +39,28 @@ export function formatCountdown(deadlineAt: string, now = Date.now()): string {
   return `${hours}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`
 }
 
+export function isWonStatus(status: string): boolean {
+  return status === 'completed' || status === 'paid_out'
+}
+
+export function formatSettledStamp(at: string): string {
+  const date = new Date(at)
+  if (Number.isNaN(date.getTime())) return 'SETTLED'
+  const stamp = date.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).replace(',', '')
+  return `SETTLED ${stamp}`
+}
+
+export function formatTicketClock(status: string, deadlineAt: string, now = Date.now()): string {
+  if (isWonStatus(status)) return formatSettledStamp(deadlineAt)
+  return formatCountdown(deadlineAt, now)
+}
+
 export function formatChfAmount(cents: number): string {
   if (!cents) return 'Open'
   return `CHF ${Math.round(cents / 100)}`
