@@ -64,3 +64,31 @@ test('demo Google sign-in returns to the dare invite after the profile step', as
   await expect(page.getByRole('heading', { name: '100 push-ups' })).toBeVisible()
   await expect(page.getByText('The doer never pays.')).toBeVisible()
 })
+
+test('welcome copy is not Google-only, a 24h dare can be created, and the invite is not blank', async ({ page }) => {
+  await page.goto(`/login?next=${encodeURIComponent('/welcome?next=/dashboard')}`)
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await page.waitForURL(/\/(welcome|dashboard|dare\/)/)
+  if (page.url().includes('/welcome')) {
+    await expect(page.getByText('You are signed in. Pick a name and confirm you are 18 or older.')).toBeVisible()
+    await expect(page.getByText('Google signed you in')).toHaveCount(0)
+    await page.getByLabel('Name').fill('googlefriend')
+    await page.getByLabel('Date of birth').fill('1990-01-01')
+    await page.getByRole('checkbox', { name: 'I confirm I am 18 or older.' }).check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+  }
+
+  const session = await page.request.post('/api/dev/session', { data: { persona: 'funder' } })
+  expect(session.ok()).toBeTruthy()
+  await page.goto('/create')
+  await page.getByRole('button', { name: 'Write my own' }).click()
+  await page.getByLabel('Title').fill('E2E 24h deadline')
+  await page.getByLabel('What counts as done').fill('Read 20 pages of a paper book out loud on camera.')
+  await page.getByRole('button', { name: '24h' }).click()
+  await page.getByRole('button', { name: 'Create dare' }).click()
+  await expect(page.getByRole('heading', { name: 'E2E 24h deadline' })).toBeVisible()
+  await expect(page.getByText('Free')).toBeVisible()
+
+  await page.goto(`/dare/${DARE_ID}/invite`)
+  await expect(page.getByRole('heading', { name: '100 push-ups' })).toBeVisible({ timeout: 10_000 })
+})

@@ -12,9 +12,10 @@ import StatusTag from '@/app/components/StatusTag'
 function InviteInner() {
   const params = useParams<{ id: string }>()
   const search = useSearchParams()
-  const id = params.id
+  const id = params.id || (typeof window === 'undefined' ? '' : window.location.pathname.split('/')[2] ?? '')
   const [dare, setDare] = useState<Record<string, unknown> | null>(null)
   const [missing, setMissing] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [paidMode, setPaidMode] = useState(false)
   const [simulated, setSimulated] = useState(false)
   const [fees, setFees] = useState<FeeConfig | null>(null)
@@ -29,14 +30,27 @@ function InviteInner() {
   const [fundOpen, setFundOpen] = useState(false)
 
   async function load() {
-    const response = await fetch(`/api/dares/${id}`)
-    if (!response.ok) {
-      setMissing(true)
-      return
+    setLoadError('')
+    try {
+      const response = await fetch(`/api/dares/${id}`)
+      if (response.status === 404) {
+        setMissing(true)
+        return
+      }
+      if (!response.ok) {
+        setLoadError('Could not load this invite. Try again.')
+        return
+      }
+      const body = await response.json()
+      if (!body.dare) {
+        setLoadError('Could not load this invite. Try again.')
+        return
+      }
+      setDare(body.dare)
+      if (body.dare?.failOutcome === 'charity') setFailOutcome('charity')
+    } catch {
+      setLoadError('Could not load this invite. Try again.')
     }
-    const body = await response.json()
-    setDare(body.dare)
-    if (body.dare?.failOutcome === 'charity') setFailOutcome('charity')
   }
 
   useEffect(() => {
@@ -124,7 +138,19 @@ function InviteInner() {
     return <main className="dare-page px-5 py-16 text-center">Dare not found.</main>
   }
   if (!dare) {
-    return <main className="dare-page" />
+    return (
+      <main className="dare-page px-5 py-16 text-center">
+        <PublicBar />
+        {loadError ? (
+          <>
+            <p className="dare-error mb-4">{loadError}</p>
+            <button type="button" className="dare-btn" onClick={() => load()}>Try again</button>
+          </>
+        ) : (
+          <p className="dare-muted">Loading invite…</p>
+        )}
+      </main>
+    )
   }
 
   const viewer = dare.viewer as { isDoer: boolean; isFunder: boolean }
@@ -144,7 +170,7 @@ function InviteInner() {
             <span className="font-nums">{formatTicketClock(String(dare.status ?? ''), String(dare.deadlineAt ?? ''), now)}</span>
           </div>
           <h1 className="dare-card-title mt-4" style={{ fontSize: 'clamp(36px, 8vw, 44px)' }}>{String(dare.title)}</h1>
-          <p className="dare-bounty mt-3">{bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Open bounty'}</p>
+          <p className="dare-bounty mt-3">{bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Free'}</p>
           <p className="text-sm mt-3">{String(dare.rules)}</p>
           <p className="text-sm mt-2 dare-muted">You&apos;ll get a code word to show at the start.</p>
           <p className="mt-4"><span className="dare-kicker">DOER PAYS CHF 0</span></p>

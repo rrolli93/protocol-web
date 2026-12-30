@@ -32,7 +32,7 @@ export default async function ReplayPage({ params }: { params: Promise<{ id: str
         </div>
         <video className="w-full bg-[var(--dare-cinema)] aspect-[9/16] object-cover mb-4" style={{ borderRadius: 12 }} controls playsInline src={`/api/proofs/${proof.id}/media`} />
         <h1 className="font-display text-4xl uppercase text-white">{dare.title}</h1>
-        <p className="font-nums text-3xl mt-2" style={{ color: 'var(--dare-signal)' }}>{bounty ? formatChf(bounty) : 'Open bounty'}</p>
+        <p className="font-nums text-3xl mt-2" style={{ color: 'var(--dare-signal)' }}>{bounty ? formatChf(bounty) : 'Free'}</p>
         <p className="text-sm mt-2" style={{ color: '#C8C6BE' }}>{doer ? `@${doer.handle}` : 'Doer'}</p>
         <Link href="/create" className="dare-btn w-full mt-5">Dare someone else →</Link>
         <Link href={`/dare/${id}/invite`} className="dare-btn-ghost w-full mt-2" style={{ color: '#fff', borderColor: '#fff', background: 'transparent' }}>Share replay</Link>

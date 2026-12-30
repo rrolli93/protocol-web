@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
         description: copy.description,
       },
       other: {
-        'og:image:alt': `${dare.title}. ${bounty ? formatChf(bounty) : 'Open bounty'}. The doer never pays.`,
+        'og:image:alt': `${dare.title}. ${bounty ? formatChf(bounty) : 'Free'}. The doer never pays.`,
       },
     }
   } catch {
