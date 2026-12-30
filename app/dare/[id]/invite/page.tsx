@@ -27,21 +27,48 @@ function InviteInner() {
   const [signedIn, setSignedIn] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [fundOpen, setFundOpen] = useState(false)
+  const [loadError, setLoadError] = useState('')
 
-  async function load() {
-    const response = await fetch(`/api/dares/${id}`)
-    if (!response.ok) {
-      setMissing(true)
-      return
+  async function load(): Promise<boolean> {
+    if (!id) return false
+    try {
+      const response = await fetch(`/api/dares/${id}`)
+      if (response.status === 404) {
+        setMissing(true)
+        setLoadError('')
+        return true
+      }
+      if (!response.ok) {
+        setLoadError('Could not load this dare.')
+        return false
+      }
+      const body = await response.json()
+      if (!body.dare) {
+        setLoadError('Could not load this dare.')
+        return false
+      }
+      setDare(body.dare)
+      setMissing(false)
+      setLoadError('')
+      if (body.dare?.failOutcome === 'charity') setFailOutcome('charity')
+      return true
+    } catch {
+      setLoadError('Could not load this dare.')
+      return false
     }
-    const body = await response.json()
-    setDare(body.dare)
-    if (body.dare?.failOutcome === 'charity') setFailOutcome('charity')
   }
 
   useEffect(() => {
     if (!id) return
-    load()
+    let cancelled = false
+    async function loadUntilReady() {
+      for (let attempt = 0; attempt < 8 && !cancelled; attempt += 1) {
+        const done = await load()
+        if (done || cancelled) return
+        await new Promise((resolve) => window.setTimeout(resolve, 400))
+      }
+    }
+    void loadUntilReady()
     fetch('/api/me').then((response) => setSignedIn(response.ok)).catch(() => {})
     fetch('/api/config').then((response) => response.json()).then((body) => {
       setPaidMode(Boolean(body.paidMode))
@@ -52,7 +79,10 @@ function InviteInner() {
       }
     }).catch(() => {})
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
   }, [id])
 
   useEffect(() => {
@@ -124,10 +154,17 @@ function InviteInner() {
     return <main className="dare-page px-5 py-16 text-center">Dare not found.</main>
   }
   if (!dare) {
-    return <main className="dare-page" />
+    return (
+      <main className="dare-page px-5 py-16 text-center">
+        <p className="dare-muted">{loadError || 'Loading this dare…'}</p>
+        {loadError && (
+          <button type="button" className="dare-btn mt-4" onClick={() => { void load() }}>Try again</button>
+        )}
+      </main>
+    )
   }
 
-  const viewer = dare.viewer as { isDoer: boolean; isFunder: boolean }
+  const viewer = (dare.viewer ?? { isDoer: false, isFunder: false }) as { isDoer: boolean; isFunder: boolean }
   const bounty = Number(dare.bountyCents ?? 0)
   const checkoutOpen = paidMode || simulated
   const creator = String(dare.creatorName || dare.creatorHandle || '')
@@ -144,7 +181,7 @@ function InviteInner() {
             <span className="font-nums">{formatTicketClock(String(dare.status ?? ''), String(dare.deadlineAt ?? ''), now)}</span>
           </div>
           <h1 className="dare-card-title mt-4" style={{ fontSize: 'clamp(36px, 8vw, 44px)' }}>{String(dare.title)}</h1>
-          <p className="dare-bounty mt-3">{bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Open bounty'}</p>
+          <p className="dare-bounty mt-3">{bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Free'}</p>
           <p className="text-sm mt-3">{String(dare.rules)}</p>
           <p className="text-sm mt-2 dare-muted">You&apos;ll get a code word to show at the start.</p>
           <p className="mt-4"><span className="dare-kicker">DOER PAYS CHF 0</span></p>
@@ -219,5 +256,9 @@ function InviteInner() {
 }
 
 export default function InvitePage() {
-  return <Suspense><InviteInner /></Suspense>
+  return (
+    <Suspense fallback={<main className="dare-page px-5 py-16 text-center dare-muted">Loading this dare…</main>}>
+      <InviteInner />
+    </Suspense>
+  )
 }

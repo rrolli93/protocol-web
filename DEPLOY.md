@@ -113,9 +113,12 @@ Leave this unset to keep the stub, which queues every real upload for a person.
 ```bash
 DARE_AI_PROVIDER=gemini
 GEMINI_API_KEY=   # Google AI Studio, free tier
+DARE_AI_MODEL=gemini-3.5-flash-lite
 ```
 
-Limits: Gemini API quotas change and are small on the free tier. Clips over about 4 MB of base64 are not sent; those proofs are queued. Google’s Gemini API terms require users to be 18 or older. Video you send is processed by Google. If the call fails, the proof goes to the human queue.
+`gemini-3.5-flash-lite` is the default. It is on the free tier and accepts short video. If `GEMINI_API_KEY` is set and `DARE_AI_PROVIDER` is empty, Dare still uses Gemini. If neither a Gemini key nor an HTTP provider is configured, production logs that `mock-proof-v1` is in use and queues the proof for a person.
+
+Limits: Gemini API quotas change and are small on the free tier. Clips over about 4 MB of base64 are not sent; those proofs are queued. Google’s Gemini API terms require users to be 18 or older. Video you send is processed by Google. If the call fails or is rate-limited, the proof goes to the human queue.
 
 ## 7. Optional email
 

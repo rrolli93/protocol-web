@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import GoogleButton from '@/app/components/GoogleButton'
 import Wordmark from '@/app/components/Wordmark'
-import { safeNextPath } from '@/lib/dare/auth-google'
+import { afterAuthLogin, safeNextPath } from '@/lib/dare/auth-google'
 
 function inviteBounty(next: string) {
   return next.includes('/dare/') && next.includes('/invite')
@@ -21,6 +21,7 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [notice, setNotice] = useState('')
+  const confirmError = params.get('error') === 'confirm'
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -36,7 +37,9 @@ function LoginForm() {
       return
     }
 
-    router.push(next)
+    const me = await fetch('/api/me')
+    const body = await me.json().catch(() => ({}))
+    router.push(afterAuthLogin({ ageConfirmed: body.user?.ageConfirmed === true, next }))
   }
 
   return (
@@ -59,6 +62,7 @@ function LoginForm() {
             <input id="login-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Your password" className="dare-input" />
           </div>
           {notice && <p className="text-sm dare-ok" role="status">{notice}</p>}
+          {confirmError && <p className="text-sm dare-error" role="alert">The confirmation link did not sign you in. Sign in with your email and password, or request a new link.</p>}
           {error && <p className="text-sm dare-error" role="alert">{error}</p>}
           <button type="submit" disabled={loading} className="dare-btn w-full">{loading ? 'Signing in...' : 'Sign in'}</button>
           <button
@@ -90,5 +94,9 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
-  return <Suspense><LoginForm /></Suspense>
+  return (
+    <Suspense fallback={<main className="dare-page px-5 py-16 text-center dare-muted">Loading</main>}>
+      <LoginForm />
+    </Suspense>
+  )
 }

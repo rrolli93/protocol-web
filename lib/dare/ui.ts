@@ -62,8 +62,30 @@ export function formatTicketClock(status: string, deadlineAt: string, now = Date
 }
 
 export function formatChfAmount(cents: number): string {
-  if (!cents) return 'Open'
+  if (!cents) return 'Free'
   return `CHF ${Math.round(cents / 100)}`
+}
+
+export function proofReviewLabel(status: string): string {
+  switch (status) {
+    case 'pending':
+      return 'Waiting for review'
+    case 'approved':
+      return 'Approved'
+    case 'rejected':
+      return 'Not accepted'
+    case 'none':
+      return 'Checked'
+    default:
+      return 'Proof submitted'
+  }
+}
+
+export function proofReviewNotice(bountyCents: number): string {
+  if (bountyCents > 0) {
+    return 'Proof is in review. A person checks paid video claims, usually within a day.'
+  }
+  return 'Proof is in review. A person checks the video, usually within a day.'
 }
 
 export function needsAction(status: string): boolean {

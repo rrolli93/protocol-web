@@ -132,7 +132,9 @@ export async function submitProof(args: {
     dareId: dare.id,
     type: 'proof_submitted',
     title: 'Proof submitted',
-    body: `A proof was submitted for “${dare.title}”. A person reviews paid video claims.`,
+    body: bountyCents > 0
+      ? `A proof was submitted for “${dare.title}”. A person reviews paid video claims.`
+      : `A proof was submitted for “${dare.title}”. A person reviews the video.`,
   })
   const stored = await args.repo.getProof(proof.id)
   return ok({ proof: stored ?? proof, outcome: decision.outcome })

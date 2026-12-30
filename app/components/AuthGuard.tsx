@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { welcomePath } from '@/lib/dare/auth-google'
 import Navbar from './Navbar'
 
 interface AuthGuardProps {
@@ -24,6 +25,10 @@ export default function AuthGuard({ children, showNav = true }: AuthGuardProps) 
       const me = await fetch('/api/me')
       if (me.ok) {
         const body = await me.json()
+        if (body.user?.ageConfirmed !== true && pathname !== '/profile') {
+          router.replace(welcomePath(next))
+          return
+        }
         setUsername(body.user?.handle)
         setIsAdmin(body.user?.isAdmin === true)
         setLoading(false)

@@ -47,6 +47,11 @@ export function publicConfig(env: DareEnv = process.env) {
     supabase: supabaseConfigured(env),
     currency: 'CHF' as const,
     aiFixtures: env.DARE_AI_ALLOW_FIXTURES === 'true' && env.NODE_ENV !== 'production' && env.VERCEL_ENV !== 'production',
+    aiProvider: env.DARE_AI_PROVIDER === 'http' && env.DARE_AI_API_KEY && env.DARE_AI_API_URL
+      ? 'http'
+      : (env.DARE_AI_PROVIDER === 'gemini' || (!env.DARE_AI_PROVIDER && env.GEMINI_API_KEY)) && (env.GEMINI_API_KEY || env.DARE_AI_API_KEY)
+        ? 'gemini'
+        : 'mock',
     fees,
     cryptoRail: cryptoRailEnabled(env),
     escrowAddress: env.DARE_ESCROW_ADDRESS ?? null,

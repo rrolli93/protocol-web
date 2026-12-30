@@ -1,17 +1,17 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { afterGoogleLogin, handleFromEmail } from '@/lib/dare/auth-google'
+import { afterAuthLogin, safeNextPath } from '@/lib/dare/auth-google'
+import { applySignupProfile, blankUser, profileNeedsSave } from '@/lib/dare/profile'
 import { getRepo } from '@/lib/dare/runtime'
 import { supabaseBrowserConfig } from '@/lib/supabase'
-import type { User } from '@/lib/dare/types'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const code = url.searchParams.get('code')
-  const next = url.searchParams.get('next')
+  const next = safeNextPath(url.searchParams.get('next'))
   if (!code) {
-    return NextResponse.redirect(new URL('/login?error=google', url.origin))
+    return NextResponse.redirect(new URL(`/login?error=confirm&next=${encodeURIComponent(next)}`, url.origin))
   }
   const jar = await cookies()
   const pending: { name: string; value: string; options?: Parameters<NextResponse['cookies']['set']>[2] }[] = []
@@ -32,30 +32,20 @@ export async function GET(request: Request) {
   })
   const { data, error } = await supabase.auth.exchangeCodeForSession(code)
   if (error || !data.user) {
-    return NextResponse.redirect(new URL('/login?error=google', url.origin))
+    return NextResponse.redirect(new URL(`/login?error=confirm&next=${encodeURIComponent(next)}`, url.origin))
   }
-  const email = data.user.email ?? ''
-  const derived = handleFromEmail(email || data.user.id)
   const repo = getRepo()
-  let profile = await repo.getUser(data.user.id)
-  if (!profile) {
-    const created: User = {
-      id: data.user.id,
-      handle: derived,
-      displayName: derived,
-      email,
-      avatarUrl: null,
-      country: null,
-      createdAt: new Date().toISOString(),
-      stripeAccountId: null,
-      payoutsEnabled: false,
-      dob: null,
-      ageConfirmed: false,
-      isAdmin: false,
-    }
-    profile = await repo.upsertUser(created)
+  const existing = await repo.getUser(data.user.id)
+  const source = {
+    id: data.user.id,
+    email: data.user.email ?? '',
+    user_metadata: (data.user.user_metadata ?? null) as Record<string, unknown> | null,
   }
-  const dest = afterGoogleLogin({ ageConfirmed: profile.ageConfirmed, next })
+  const profile = applySignupProfile(existing ?? blankUser(source), source)
+  if (profileNeedsSave(existing, profile)) {
+    await repo.upsertUser(profile)
+  }
+  const dest = afterAuthLogin({ ageConfirmed: profile.ageConfirmed, next })
   const redirect = NextResponse.redirect(new URL(dest, url.origin))
   for (const cookie of pending) {
     redirect.cookies.set(cookie.name, cookie.value, cookie.options)

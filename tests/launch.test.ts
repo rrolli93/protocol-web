@@ -26,7 +26,8 @@ describe('launch surfaces', () => {
     expect(simulatedPayments({ STRIPE_SECRET_KEY: 'sk_test_123' })).toBe(false)
     expect(simulatedPayments({ DARE_STRIPE_MOCK: 'false' })).toBe(false)
     expect(createProofChecker({}).id).toBe('mock-proof-v1')
-    expect(createProofChecker({ DARE_AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'test' }).id).toBe('gemini-2.0-flash')
+    expect(createProofChecker({ DARE_AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'test' }).id).toBe('gemini-3.5-flash-lite')
+    expect(createProofChecker({ GEMINI_API_KEY: 'test' }).id).toBe('gemini-3.5-flash-lite')
   })
 
   it('parses Gemini JSON and treats junk as unusable', () => {
