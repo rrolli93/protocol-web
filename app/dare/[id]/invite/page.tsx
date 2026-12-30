@@ -12,7 +12,7 @@ import StatusTag from '@/app/components/StatusTag'
 function InviteInner() {
   const params = useParams<{ id: string }>()
   const search = useSearchParams()
-  const id = params.id || (typeof window === 'undefined' ? '' : window.location.pathname.split('/')[2] ?? '')
+  const id = typeof params.id === 'string' ? params.id : ''
   const [dare, setDare] = useState<Record<string, unknown> | null>(null)
   const [missing, setMissing] = useState(false)
   const [loadError, setLoadError] = useState('')

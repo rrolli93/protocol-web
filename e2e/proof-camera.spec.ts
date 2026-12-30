@@ -76,11 +76,13 @@ test('welcome copy is not Google-only, a 24h dare can be created, and the invite
     await page.getByLabel('Date of birth').fill('1990-01-01')
     await page.getByRole('checkbox', { name: 'I confirm I am 18 or older.' }).check()
     await page.getByRole('button', { name: 'Continue' }).click()
+    await page.waitForURL(/\/dashboard/)
   }
 
   const session = await page.request.post('/api/dev/session', { data: { persona: 'funder' } })
   expect(session.ok()).toBeTruthy()
-  await page.goto('/create')
+  await page.goto('/create', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { name: 'New dare' })).toBeVisible()
   await page.getByRole('button', { name: 'Write my own' }).click()
   await page.getByLabel('Title').fill('E2E 24h deadline')
   await page.getByLabel('What counts as done').fill('Read 20 pages of a paper book out loud on camera.')
