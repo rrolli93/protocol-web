@@ -169,6 +169,22 @@ export class HttpProofChecker implements ProofChecker {
   }
 }
 
+export class UnconfiguredProofChecker implements ProofChecker {
+  readonly id = 'unconfigured'
+
+  async check(): Promise<unknown> {
+    return {
+      verdict: 'unsure',
+      confidence: 0,
+      rep_count: null,
+      cut_detected: false,
+      concerns: ['proof checker is not configured'],
+      rationale: 'No Gemini or HTTP proof checker is configured, so a person will review this clip.',
+      code_word_heard: false,
+    }
+  }
+}
+
 export function createProofChecker(env: { [key: string]: string | undefined; DARE_AI_PROVIDER?: string; DARE_AI_API_KEY?: string; DARE_AI_API_URL?: string; DARE_AI_MODEL?: string; GEMINI_API_KEY?: string; NODE_ENV?: string; VERCEL_ENV?: string } = process.env): ProofChecker {
   const geminiKey = env.GEMINI_API_KEY || (env.DARE_AI_PROVIDER === 'gemini' ? env.DARE_AI_API_KEY : undefined)
   const wantsGemini = env.DARE_AI_PROVIDER === 'gemini' || (!env.DARE_AI_PROVIDER && Boolean(env.GEMINI_API_KEY))
@@ -179,8 +195,10 @@ export function createProofChecker(env: { [key: string]: string | undefined; DAR
     return new HttpProofChecker(env.DARE_AI_API_URL, env.DARE_AI_API_KEY)
   }
   if (isProductionRuntime(env)) {
-    console.error('[dare] Proof verification is using mock-proof-v1. Set DARE_AI_PROVIDER=gemini and GEMINI_API_KEY. Proofs will queue for a person.')
-  } else if (wantsGemini && !geminiKey) {
+    console.error('[dare] Proof verification is unconfigured. Set DARE_AI_PROVIDER=gemini and GEMINI_API_KEY. Proofs will queue for a person.')
+    return new UnconfiguredProofChecker()
+  }
+  if (wantsGemini && !geminiKey) {
     console.error('[dare] DARE_AI_PROVIDER=gemini but GEMINI_API_KEY is missing. Using mock-proof-v1.')
   }
   return new MockProofChecker()

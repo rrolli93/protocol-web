@@ -28,6 +28,7 @@ describe('launch surfaces', () => {
     expect(createProofChecker({}).id).toBe('mock-proof-v1')
     expect(createProofChecker({ DARE_AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'test' }).id).toBe('gemini-3.5-flash-lite')
     expect(createProofChecker({ GEMINI_API_KEY: 'test' }).id).toBe('gemini-3.5-flash-lite')
+    expect(createProofChecker({ VERCEL_ENV: 'production' }).id).toBe('unconfigured')
   })
 
   it('parses Gemini JSON and treats junk as unusable', () => {

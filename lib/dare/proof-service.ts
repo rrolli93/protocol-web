@@ -89,7 +89,7 @@ export async function submitProof(args: {
   const videoBase64 = args.bytes.byteLength > 0 && args.bytes.byteLength < 3_000_000
     ? Buffer.from(args.bytes).toString('base64')
     : undefined
-  const mediaVerified = Boolean(videoBase64) && args.checker.id !== 'mock-proof-v1'
+  const mediaVerified = Boolean(videoBase64) && args.checker.id !== 'mock-proof-v1' && args.checker.id !== 'unconfigured'
   const decision = await runProofPipeline({
     checker: args.checker,
     rules: dare.rules,

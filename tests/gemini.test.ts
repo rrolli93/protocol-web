@@ -36,6 +36,7 @@ describe('Gemini proof checker', () => {
   })
 
   it('does not treat a missing production provider as a configured model', () => {
-    expect(createProofChecker({ VERCEL_ENV: 'production' }).id).toBe('mock-proof-v1')
+    expect(createProofChecker({ VERCEL_ENV: 'production' }).id).toBe('unconfigured')
+    expect(createProofChecker({ NODE_ENV: 'production' }).id).not.toBe('mock-proof-v1')
   })
 })
