@@ -9,7 +9,7 @@ function escapeXml(value: string): string {
 }
 
 export function shareText(input: { title: string; bountyCents: number; status: string }): { title: string; description: string } {
-  const amount = input.bountyCents > 0 ? formatChf(input.bountyCents) : 'an open bounty'
+  const amount = input.bountyCents > 0 ? formatChf(input.bountyCents) : 'a free dare'
   const result = input.status === 'paid_out'
     ? 'Done — the doer was paid.'
     : input.status === 'refunded'

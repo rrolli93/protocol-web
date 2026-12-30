@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { devStoreEnabled } from './flags'
+import { mergePendingProfile, pendingProfileFromMetadata, profileChanged } from './profile'
 import { applyAdminFlag } from './roles'
 import { getRepo } from './runtime'
 import type { User } from './types'
@@ -23,7 +24,7 @@ export async function currentUser(): Promise<User | null> {
     return user ? applyAdminFlag(user, user.email) : null
   }
 
-  let data: { user: { id: string; email?: string | null } | null }
+  let data: { user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> } | null }
   try {
     const { createSupabaseServer } = await import('@/lib/supabase/server')
     const supabase = await createSupabaseServer()
@@ -36,11 +37,12 @@ export async function currentUser(): Promise<User | null> {
   const repo = getRepo()
   const existing = await repo.getUser(data.user.id)
   const authEmail = data.user.email ?? ''
-  const handle = existing?.handle || authEmail.split('@')[0] || 'friend'
-  const user: User = existing ?? {
+  const pending = pendingProfileFromMetadata(data.user.user_metadata)
+  const handle = existing?.handle || pending?.handle || authEmail.split('@')[0] || 'friend'
+  const base: User = existing ?? {
     id: data.user.id,
     handle,
-    displayName: handle,
+    displayName: pending?.displayName || handle,
     email: authEmail,
     avatarUrl: null,
     country: null,
@@ -51,7 +53,12 @@ export async function currentUser(): Promise<User | null> {
     ageConfirmed: false,
     isAdmin: false,
   }
-  return applyAdminFlag({ ...user, email: authEmail || user.email }, authEmail)
+  const merged = mergePendingProfile({ ...base, email: authEmail || base.email }, existing?.ageConfirmed ? null : pending)
+  if (!existing || profileChanged(base, merged)) {
+    const saved = await repo.upsertUser(merged)
+    return applyAdminFlag({ ...saved, email: authEmail || saved.email }, authEmail)
+  }
+  return applyAdminFlag({ ...merged, email: authEmail || merged.email }, authEmail)
 }
 
 export async function requireUser(): Promise<User | NextResponse> {

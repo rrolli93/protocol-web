@@ -8,11 +8,14 @@ import type { FailOutcome } from '@/lib/dare/types'
 import { formatTicketClock } from '@/lib/dare/ui'
 import PublicBar from '@/app/components/PublicBar'
 import StatusTag from '@/app/components/StatusTag'
+import { welcomePath } from '@/lib/dare/auth-google'
+import { flushPendingProfile } from '@/lib/dare/pending-profile'
+import { profileIncomplete } from '@/lib/dare/profile'
 
 function InviteInner() {
   const params = useParams<{ id: string }>()
   const search = useSearchParams()
-  const id = params.id
+  const id = typeof params.id === 'string' ? params.id : Array.isArray(params.id) ? params.id[0] : ''
   const [dare, setDare] = useState<Record<string, unknown> | null>(null)
   const [missing, setMissing] = useState(false)
   const [paidMode, setPaidMode] = useState(false)
@@ -29,20 +32,33 @@ function InviteInner() {
   const [fundOpen, setFundOpen] = useState(false)
 
   async function load() {
-    const response = await fetch(`/api/dares/${id}`)
-    if (!response.ok) {
+    try {
+      const response = await fetch(`/api/dares/${id}`)
+      if (!response.ok) {
+        setMissing(true)
+        return
+      }
+      const body = await response.json()
+      setDare(body.dare)
+      if (body.dare?.failOutcome === 'charity') setFailOutcome('charity')
+    } catch {
       setMissing(true)
-      return
     }
-    const body = await response.json()
-    setDare(body.dare)
-    if (body.dare?.failOutcome === 'charity') setFailOutcome('charity')
   }
 
   useEffect(() => {
     if (!id) return
     load()
-    fetch('/api/me').then((response) => setSignedIn(response.ok)).catch(() => {})
+    flushPendingProfile().catch(() => false).finally(() => {
+      fetch('/api/me').then(async (response) => {
+        setSignedIn(response.ok)
+        if (!response.ok) return
+        const body = await response.json()
+        if (profileIncomplete(body.user ?? {})) {
+          window.location.replace(welcomePath(`/dare/${id}/invite`))
+        }
+      }).catch(() => {})
+    })
     fetch('/api/config').then((response) => response.json()).then((body) => {
       setPaidMode(Boolean(body.paidMode))
       setSimulated(Boolean(body.simulatedPayments))
@@ -70,7 +86,7 @@ function InviteInner() {
       return
     }
     if (response.status === 403) {
-      window.location.href = `/welcome?next=${encodeURIComponent(`/dare/${id}/invite`)}`
+      window.location.href = welcomePath(`/dare/${id}/invite`)
       return
     }
     if (!response.ok) {
@@ -123,8 +139,12 @@ function InviteInner() {
   if (missing) {
     return <main className="dare-page px-5 py-16 text-center">Dare not found.</main>
   }
-  if (!dare) {
-    return <main className="dare-page" />
+  if (!id || !dare) {
+    return (
+      <main className="dare-page px-5 py-16 text-center">
+        <p className="dare-muted">Loading the invite…</p>
+      </main>
+    )
   }
 
   const viewer = dare.viewer as { isDoer: boolean; isFunder: boolean }
@@ -144,7 +164,7 @@ function InviteInner() {
             <span className="font-nums">{formatTicketClock(String(dare.status ?? ''), String(dare.deadlineAt ?? ''), now)}</span>
           </div>
           <h1 className="dare-card-title mt-4" style={{ fontSize: 'clamp(36px, 8vw, 44px)' }}>{String(dare.title)}</h1>
-          <p className="dare-bounty mt-3">{bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Open bounty'}</p>
+          <p className="dare-bounty mt-3">{bounty ? `CHF ${(bounty / 100).toFixed(0)}` : 'Free'}</p>
           <p className="text-sm mt-3">{String(dare.rules)}</p>
           <p className="text-sm mt-2 dare-muted">You&apos;ll get a code word to show at the start.</p>
           <p className="mt-4"><span className="dare-kicker">DOER PAYS CHF 0</span></p>
@@ -219,5 +239,9 @@ function InviteInner() {
 }
 
 export default function InvitePage() {
-  return <Suspense><InviteInner /></Suspense>
+  return (
+    <Suspense fallback={<main className="dare-page px-5 py-16 text-center"><p className="dare-muted">Loading the invite…</p></main>}>
+      <InviteInner />
+    </Suspense>
+  )
 }

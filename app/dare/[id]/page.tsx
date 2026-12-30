@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import AuthGuard from '@/app/components/AuthGuard'
 import StatusTag from '@/app/components/StatusTag'
-import { formatChfAmount, formatTicketClock } from '@/lib/dare/ui'
+import { formatChfAmount, formatTicketClock, proofStatusLabel } from '@/lib/dare/ui'
 
 export default function DarePage() {
   const params = useParams<{ id: string }>()
@@ -102,7 +102,11 @@ export default function DarePage() {
             <p className="text-sm dare-muted">{Number(dare.capturedFunderCount ?? 0)} funders</p>
           </article>
           {dare.status === 'in_review' && (
-            <p className="text-sm mb-4 dare-ok">Proof is in review. A person checks paid video claims, usually within a day.</p>
+            <p className="text-sm mb-4 dare-ok">
+              {Number(dare.bountyCents ?? 0) > 0
+                ? 'Proof is in review. A person checks paid video claims, usually within a day.'
+                : 'Proof is in review. A person checks the clip if the automatic check is unsure, usually within a day.'}
+            </p>
           )}
           {verified && (
             <p className="text-sm mb-4 dare-ok">Verified proof. {dare.status === 'paid_out' ? 'The doer was paid.' : 'Settlement follows the dispute window.'}</p>
@@ -113,7 +117,7 @@ export default function DarePage() {
               <h2 className="font-display text-2xl uppercase mb-2">Proof</h2>
               {proofs.map((proof) => (
                 <div key={String(proof.id)} className="text-sm mb-2">
-                  <p>{String(proof.reviewStatus)} · verified proof</p>
+                  <p>{proofStatusLabel(String(proof.reviewStatus ?? ''))}</p>
                   {proof.aiRationale ? <p className="text-xs mt-1 dare-muted">{String(proof.aiRationale)}</p> : null}
                   <video className="mt-2 w-full object-cover bg-[var(--dare-cinema)] aspect-[9/16]" style={{ borderRadius: 12 }} controls playsInline src={`/api/proofs/${proof.id}/media`} />
                   {viewer.isDoer && verified && (

@@ -6,7 +6,9 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import GoogleButton from '@/app/components/GoogleButton'
 import Wordmark from '@/app/components/Wordmark'
-import { safeNextPath } from '@/lib/dare/auth-google'
+import { emailCallbackUrl, safeNextPath } from '@/lib/dare/auth-google'
+import { savePendingProfile } from '@/lib/dare/pending-profile'
+import { isAtLeast18 } from '@/lib/dare/validation'
 
 function inviteBounty(next: string) {
   return next.includes('/dare/') && next.includes('/invite')
@@ -23,6 +25,7 @@ function SignupForm() {
   const [loading, setLoading] = useState(false)
   const [dob, setDob] = useState('')
   const [ageOk, setAgeOk] = useState(false)
+  const [checkEmail, setCheckEmail] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -40,11 +43,29 @@ function SignupForm() {
       setError('Confirm you are 18 or older and enter your date of birth.')
       return
     }
+    if (!isAtLeast18(dob)) {
+      setError('You must be 18 or older.')
+      return
+    }
 
     setLoading(true)
     const supabase = createClient()
+    savePendingProfile({ handle: username, displayName: username, dob, ageConfirmed: true })
 
-    const { data, error: authError } = await supabase.auth.signUp({ email, password })
+    const { data, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: emailCallbackUrl(window.location.origin, next),
+        data: {
+          handle: username,
+          username,
+          display_name: username,
+          dob,
+          age_confirmed: true,
+        },
+      },
+    })
 
     if (authError) {
       setError(authError.message)
@@ -52,25 +73,39 @@ function SignupForm() {
       return
     }
 
-    if (data.user) {
-      try {
-        await supabase.from('users').insert({
-          id: data.user.id,
-          username,
-          handle: username,
-          display_name: username,
-          dob,
-          age_confirmed: true,
-        })
-        await fetch('/api/me', {
-          method: 'PATCH',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ handle: username, displayName: username, dob, ageConfirmed: true }),
-        })
-      } catch (_) {}
+    if (data.session) {
+      const response = await fetch('/api/me', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ handle: username, displayName: username, dob, ageConfirmed: true }),
+      })
+      const body = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        setError(body.error ?? 'Account created, but the profile could not be saved. Sign in and finish your profile.')
+        setLoading(false)
+        return
+      }
+      router.push(next)
+      return
     }
 
-    router.push(next)
+    setCheckEmail(true)
+    setLoading(false)
+  }
+
+  if (checkEmail) {
+    return (
+      <main className="dare-page px-5 py-8">
+        <div className="w-full max-w-sm mx-auto">
+          <Wordmark />
+          <h1 className="dare-page-h1 mt-6 mb-2">Check your email.</h1>
+          <p className="dare-muted text-sm mb-6">
+            We sent a confirmation link to {email}. Open it to finish signing up. Your username and 18+ confirmation are saved for when you return.
+          </p>
+          <Link href={`/login?next=${encodeURIComponent(next)}`} className="dare-btn w-full">Back to sign in</Link>
+        </div>
+      </main>
+    )
   }
 
   return (

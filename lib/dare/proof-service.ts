@@ -86,10 +86,10 @@ export async function submitProof(args: {
   if (!moved) return fail(409, 'Could not mark the dare as submitted')
 
   const bountyCents = await args.repo.sumCaptured(dare.id)
-  const videoBase64 = args.bytes.byteLength > 0 && args.bytes.byteLength < 3_000_000
+  const videoBase64 = args.bytes.byteLength > 0 && args.bytes.byteLength < 15_000_000
     ? Buffer.from(args.bytes).toString('base64')
     : undefined
-  const mediaVerified = Boolean(videoBase64) && args.checker.id !== 'mock-proof-v1'
+  const mediaVerified = Boolean(videoBase64) && args.checker.id !== 'mock-proof-v1' && args.checker.id !== 'unconfigured'
   const decision = await runProofPipeline({
     checker: args.checker,
     rules: dare.rules,
@@ -132,7 +132,9 @@ export async function submitProof(args: {
     dareId: dare.id,
     type: 'proof_submitted',
     title: 'Proof submitted',
-    body: `A proof was submitted for “${dare.title}”. A person reviews paid video claims.`,
+    body: bountyCents > 0
+      ? `A proof was submitted for “${dare.title}”. A person reviews paid video claims.`
+      : `A proof was submitted for “${dare.title}”. A person reviews the clip if the automatic check is unsure.`,
   })
   const stored = await args.repo.getProof(proof.id)
   return ok({ proof: stored ?? proof, outcome: decision.outcome })

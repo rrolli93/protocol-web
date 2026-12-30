@@ -24,9 +24,18 @@ export function isInvitePath(path: string): boolean {
   return /^\/dare\/[^/]+\/invite\/?$/.test(path)
 }
 
-/** First Google login still needs an 18+ confirmation, except when funding an invite. */
+export function welcomePath(next: string | null | undefined): string {
+  return `/welcome?next=${encodeURIComponent(safeNextPath(next))}`
+}
+
+/** First login still needs an 18+ confirmation before create, accept, or invite actions. */
 export function afterGoogleLogin(args: { ageConfirmed: boolean; next: string | null | undefined }): string {
   const next = safeNextPath(args.next)
-  if (!args.ageConfirmed && !isInvitePath(next)) return `/welcome?next=${encodeURIComponent(next)}`
+  if (!args.ageConfirmed) return welcomePath(next)
   return next
+}
+
+export function emailCallbackUrl(origin: string, next: string | null | undefined): string {
+  const path = safeNextPath(next)
+  return `${origin.replace(/\/$/, '')}/auth/callback?next=${encodeURIComponent(path)}`
 }

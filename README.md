@@ -87,7 +87,7 @@ npm run build
 - [x] CSP and basic security headers.
 - [x] RLS: authenticated users cannot insert fundings, proofs, or payouts. Proof reads are limited to the doer, the creator, a funder, or an admin.
 - [ ] Sentry: set a DSN later if you want it. Nothing is shipped to a vendor by default.
-- [ ] Real multimodal model: set `DARE_AI_PROVIDER=http`, `DARE_AI_API_URL`, and `DARE_AI_API_KEY`. Until then the mock queues proofs for a person.
+- [ ] Real multimodal model: set `GEMINI_API_KEY` (and optionally `DARE_AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-3.8-flash`) or the HTTP provider vars. Production does not use the mock checker.
 
 ## What is stubbed
 

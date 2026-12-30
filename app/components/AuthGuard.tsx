@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
+import { welcomePath } from '@/lib/dare/auth-google'
+import { flushPendingProfile } from '@/lib/dare/pending-profile'
+import { profileIncomplete } from '@/lib/dare/profile'
 import Navbar from './Navbar'
 
 interface AuthGuardProps {
@@ -21,9 +24,14 @@ export default function AuthGuard({ children, showNav = true }: AuthGuardProps) 
     const next = `${pathname}${typeof window === 'undefined' ? '' : window.location.search}`
 
     async function checkAuth() {
+      await flushPendingProfile().catch(() => false)
       const me = await fetch('/api/me')
       if (me.ok) {
         const body = await me.json()
+        if (profileIncomplete(body.user ?? {}) && pathname !== '/welcome') {
+          router.replace(welcomePath(next))
+          return
+        }
         setUsername(body.user?.handle)
         setIsAdmin(body.user?.isAdmin === true)
         setLoading(false)

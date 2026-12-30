@@ -113,9 +113,10 @@ Leave this unset to keep the stub, which queues every real upload for a person.
 ```bash
 DARE_AI_PROVIDER=gemini
 GEMINI_API_KEY=   # Google AI Studio, free tier
+GEMINI_MODEL=gemini-3.8-flash
 ```
 
-Limits: Gemini API quotas change and are small on the free tier. Clips over about 4 MB of base64 are not sent; those proofs are queued. Google’s Gemini API terms require users to be 18 or older. Video you send is processed by Google. If the call fails, the proof goes to the human queue.
+`GEMINI_API_KEY` alone is enough; Dare then uses Gemini 3.8 Flash, which is on the free tier and accepts short video. `DARE_AI_PROVIDER=gemini` is optional but recommended. Production never falls back to the mock checker. If the key is missing, proofs are queued as `unconfigured`. Limits: Gemini API quotas change and are small on the free tier. Clips over about 15 MB are not sent; those proofs are queued. Rate limits and model errors also queue the clip. Google’s Gemini API terms require users to be 18 or older. Video you send is processed by Google. If the call fails, the proof goes to the human queue.
 
 ## 7. Optional email
 
