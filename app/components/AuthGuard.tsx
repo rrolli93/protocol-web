@@ -24,6 +24,10 @@ export default function AuthGuard({ children, showNav = true }: AuthGuardProps) 
       const me = await fetch('/api/me')
       if (me.ok) {
         const body = await me.json()
+        if (body.user?.ageConfirmed !== true && pathname !== '/welcome' && pathname !== '/profile') {
+          router.replace(`/welcome?next=${encodeURIComponent(next)}`)
+          return
+        }
         setUsername(body.user?.handle)
         setIsAdmin(body.user?.isAdmin === true)
         setLoading(false)

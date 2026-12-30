@@ -85,6 +85,12 @@ describe('Google sign-in', () => {
       expect(source).toContain('<GoogleButton')
       expect(source.toLowerCase()).not.toMatch(/protocol|bet on yourself|stake your future|thousands of challengers|win when you/)
     }
+    expect(signup).toContain('Check your email')
+    expect(signup).toContain('emailRedirectTo')
+    expect(signup).toContain('signupAuthMetadata')
+    expect(readFileSync('app/welcome/page.tsx', 'utf8')).toContain('You are signed in.')
+    expect(readFileSync('app/welcome/page.tsx', 'utf8')).not.toContain('Google signed you in')
+    expect(readFileSync('app/profile/page.tsx', 'utf8')).toContain('Confirm you are 18+')
     expect(button).toContain('Continue with Google')
     expect(deploy).toContain('https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback')
     expect(deploy).toContain('http://localhost:3000/**')

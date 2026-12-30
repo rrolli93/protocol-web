@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { Barlow_Condensed, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
+import { Suspense } from 'react'
+import AuthCatcher from './components/AuthCatcher'
 import DevSwitcher from './components/DevSwitcher'
 import './globals.css'
 
@@ -50,6 +52,9 @@ export default function RootLayout({
     <html lang="en" className={`${barlow.variable} ${jakarta.variable} ${jetbrains.variable}`}>
       <body>
         <DevSwitcher />
+        <Suspense>
+          <AuthCatcher />
+        </Suspense>
         {children}
       </body>
     </html>

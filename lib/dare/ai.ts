@@ -1,4 +1,5 @@
-import { GeminiProofChecker } from './gemini'
+import { DEFAULT_GEMINI_MODEL, GeminiProofChecker } from './gemini'
+import { isProductionRuntime } from './flags'
 import type { AiVerdict } from './types'
 
 export const PASS_CONFIDENCE = 0.85
@@ -168,12 +169,16 @@ export class HttpProofChecker implements ProofChecker {
   }
 }
 
-export function createProofChecker(env: { [key: string]: string | undefined; DARE_AI_PROVIDER?: string; DARE_AI_API_KEY?: string; DARE_AI_API_URL?: string; GEMINI_API_KEY?: string } = process.env): ProofChecker {
-  if (env.DARE_AI_PROVIDER === 'gemini' && (env.GEMINI_API_KEY || env.DARE_AI_API_KEY)) {
-    return new GeminiProofChecker(env.GEMINI_API_KEY || env.DARE_AI_API_KEY || '')
+export function createProofChecker(env: { [key: string]: string | undefined; DARE_AI_PROVIDER?: string; DARE_AI_API_KEY?: string; DARE_AI_API_URL?: string; DARE_AI_MODEL?: string; GEMINI_API_KEY?: string; NODE_ENV?: string; VERCEL_ENV?: string } = process.env): ProofChecker {
+  const geminiKey = env.GEMINI_API_KEY || (env.DARE_AI_PROVIDER === 'gemini' ? env.DARE_AI_API_KEY : undefined)
+  if ((env.DARE_AI_PROVIDER === 'gemini' || (!env.DARE_AI_PROVIDER && env.GEMINI_API_KEY)) && geminiKey) {
+    return new GeminiProofChecker(geminiKey, fetch, env.DARE_AI_MODEL || DEFAULT_GEMINI_MODEL)
   }
   if (env.DARE_AI_PROVIDER === 'http' && env.DARE_AI_API_KEY && env.DARE_AI_API_URL) {
     return new HttpProofChecker(env.DARE_AI_API_URL, env.DARE_AI_API_KEY)
+  }
+  if (isProductionRuntime(env)) {
+    console.error('[dare] PRODUCTION FLAG: proof checker is mock-proof-v1 because Gemini/HTTP is not configured. Proofs will queue for a person.')
   }
   return new MockProofChecker()
 }

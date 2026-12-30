@@ -62,8 +62,16 @@ export function formatTicketClock(status: string, deadlineAt: string, now = Date
 }
 
 export function formatChfAmount(cents: number): string {
-  if (!cents) return 'Open'
+  if (!cents) return 'Free'
   return `CHF ${Math.round(cents / 100)}`
+}
+
+export function proofReviewLabel(status: string): string {
+  if (status === 'pending') return 'Waiting for a person to review'
+  if (status === 'approved') return 'Approved'
+  if (status === 'rejected') return 'Not accepted'
+  if (status === 'none') return 'Checked automatically'
+  return status
 }
 
 export function needsAction(status: string): boolean {

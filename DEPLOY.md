@@ -37,7 +37,8 @@ Google Cloud and Supabase Auth are both free for this. Email and password stay a
    - Redirect URLs (allow-list), add each of these:
      - `http://localhost:3000/**`
      - `https://YOUR_VERCEL_DOMAIN/**`
-   - Dare sends people back through `https://YOUR_DOMAIN/auth/callback?next=/dare/.../invite`. That URL must match the allow-list. A dare invite then returns the doer to the same link after Google.
+     - `https://YOUR_VERCEL_DOMAIN/auth/callback`
+   - Dare sends people back through `https://YOUR_DOMAIN/auth/callback?next=/dare/.../invite`. That URL must match the allow-list. Email confirmation uses the same callback, so the link signs the person in and returns them to signup, create, or `/dare/.../invite`.
 9. No extra env vars. The anon key already talks to Supabase Auth. Without Supabase keys, the Google button still shows and signs in a demo user.
 
 ## 2. Stripe (test mode, free)
@@ -108,14 +109,17 @@ That is CHF 2 + 5%. The breakdown is shown before payment. On a miss, the bounty
 
 ## 6. Optional AI check (Gemini free tier)
 
-Leave this unset to keep the stub, which queues every real upload for a person.
+Leave this unset to keep the stub, which queues every real upload for a person. In production the server logs a clear flag if the mock checker is used.
 
 ```bash
 DARE_AI_PROVIDER=gemini
 GEMINI_API_KEY=   # Google AI Studio, free tier
+DARE_AI_MODEL=gemini-3.6-flash
 ```
 
-Limits: Gemini API quotas change and are small on the free tier. Clips over about 4 MB of base64 are not sent; those proofs are queued. Google’s Gemini API terms require users to be 18 or older. Video you send is processed by Google. If the call fails, the proof goes to the human queue.
+`GEMINI_API_KEY` alone is enough: Dare selects Gemini when that key is set. `DARE_AI_MODEL` is optional and defaults to `gemini-3.6-flash`, a current free-tier Flash model with video input.
+
+Limits: Gemini API quotas change and are small on the free tier. Clips over about 14 MB are not sent inline; those proofs are queued. Rate limits and provider errors also queue the proof for a person. Google’s Gemini API terms require users to be 18 or older. Video you send is processed by Google. If the call fails, the proof goes to the human queue.
 
 ## 7. Optional email
 

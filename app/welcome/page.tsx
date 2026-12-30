@@ -22,7 +22,8 @@ function WelcomeForm() {
       }
       const body = await response.json()
       setHandle(body.user?.handle ?? '')
-      if (body.user?.ageConfirmed) router.replace(next)
+      if (body.user?.dob) setDob(body.user.dob)
+      if (body.user?.ageConfirmed) window.location.replace(next)
     }).catch(() => {})
   }, [next, router])
 
@@ -42,7 +43,7 @@ function WelcomeForm() {
       setError(body.error ?? 'Could not save your profile')
       return
     }
-    router.replace(next)
+    window.location.replace(next)
   }
 
   return (
@@ -50,7 +51,7 @@ function WelcomeForm() {
       <form onSubmit={save} className="w-full max-w-sm mx-auto">
         <Wordmark />
         <h1 className="dare-page-h1 mt-6 mb-2">Finish your profile.</h1>
-        <p className="text-sm mb-4 dare-muted">Google signed you in. Pick a name and confirm you are 18 or older. Then we will take you back.</p>
+        <p className="text-sm mb-4 dare-muted">You are signed in. Pick a name and confirm you are 18 or older. Then we will take you back.</p>
         <label className="block mb-1 text-sm font-semibold" htmlFor="welcome-handle">Name</label>
         <input id="welcome-handle" aria-label="Name" value={handle} onChange={(event) => setHandle(event.target.value.toLowerCase().replace(/\s/g, ''))} required minLength={3} className="dare-input mb-3" />
         <label className="block mb-1 text-sm font-semibold" htmlFor="welcome-dob">Date of birth</label>

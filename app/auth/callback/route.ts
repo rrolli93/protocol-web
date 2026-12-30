@@ -1,17 +1,19 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { afterGoogleLogin, handleFromEmail } from '@/lib/dare/auth-google'
+import { afterGoogleLogin } from '@/lib/dare/auth-google'
 import { getRepo } from '@/lib/dare/runtime'
+import { applySignupMeta, blankProfile } from '@/lib/dare/signup-profile'
 import { supabaseBrowserConfig } from '@/lib/supabase'
-import type { User } from '@/lib/dare/types'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const code = url.searchParams.get('code')
+  const tokenHash = url.searchParams.get('token_hash')
+  const type = url.searchParams.get('type')
   const next = url.searchParams.get('next')
-  if (!code) {
-    return NextResponse.redirect(new URL('/login?error=google', url.origin))
+  if (!code && !tokenHash) {
+    return NextResponse.redirect(new URL('/login?error=confirm', url.origin))
   }
   const jar = await cookies()
   const pending: { name: string; value: string; options?: Parameters<NextResponse['cookies']['set']>[2] }[] = []
@@ -30,32 +32,38 @@ export async function GET(request: Request) {
       },
     },
   })
-  const { data, error } = await supabase.auth.exchangeCodeForSession(code)
-  if (error || !data.user) {
-    return NextResponse.redirect(new URL('/login?error=google', url.origin))
-  }
-  const email = data.user.email ?? ''
-  const derived = handleFromEmail(email || data.user.id)
-  const repo = getRepo()
-  let profile = await repo.getUser(data.user.id)
-  if (!profile) {
-    const created: User = {
-      id: data.user.id,
-      handle: derived,
-      displayName: derived,
-      email,
-      avatarUrl: null,
-      country: null,
-      createdAt: new Date().toISOString(),
-      stripeAccountId: null,
-      payoutsEnabled: false,
-      dob: null,
-      ageConfirmed: false,
-      isAdmin: false,
+
+  let user = null as { id: string; email?: string | null; user_metadata?: Record<string, unknown> } | null
+  if (code) {
+    const exchanged = await supabase.auth.exchangeCodeForSession(code)
+    if (exchanged.error || !exchanged.data.user) {
+      return NextResponse.redirect(new URL('/login?error=confirm', url.origin))
     }
-    profile = await repo.upsertUser(created)
+    user = exchanged.data.user
+  } else if (tokenHash && type) {
+    const verified = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type: type as 'signup' | 'email' | 'magiclink' | 'invite' | 'recovery' | 'email_change',
+    })
+    if (verified.error || !verified.data.user) {
+      return NextResponse.redirect(new URL('/login?error=confirm', url.origin))
+    }
+    user = verified.data.user
   }
-  const dest = afterGoogleLogin({ ageConfirmed: profile.ageConfirmed, next })
+  if (!user) {
+    return NextResponse.redirect(new URL('/login?error=confirm', url.origin))
+  }
+
+  const email = user.email ?? ''
+  const repo = getRepo()
+  const existing = await repo.getUser(user.id)
+  const profile = applySignupMeta(
+    existing ?? blankProfile({ id: user.id, email, meta: user.user_metadata }),
+    user.user_metadata,
+    email,
+  )
+  const saved = await repo.upsertUser(profile)
+  const dest = afterGoogleLogin({ ageConfirmed: saved.ageConfirmed, next })
   const redirect = NextResponse.redirect(new URL(dest, url.origin))
   for (const cookie of pending) {
     redirect.cookies.set(cookie.name, cookie.value, cookie.options)
