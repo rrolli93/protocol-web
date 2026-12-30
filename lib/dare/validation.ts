@@ -1,3 +1,4 @@
+import { DEADLINE_GRACE_MS } from './deadline'
 import type { DareCategory, DareMode } from './types'
 
 export const CATEGORIES: DareCategory[] = ['fitness', 'skills', 'habits']
@@ -98,7 +99,7 @@ export function validateDeadline(deadlineAt: string, now = new Date()): string |
   const deadline = new Date(deadlineAt)
   if (Number.isNaN(deadline.getTime())) return 'Deadline is not a valid date'
   const delta = deadline.getTime() - now.getTime()
-  if (delta < 24 * HOUR_MS) return 'Deadline must be at least 24 hours away'
+  if (delta < 24 * HOUR_MS - DEADLINE_GRACE_MS) return 'Deadline must be at least 24 hours away'
   if (delta > 30 * DAY_MS) return 'Deadline must be within 30 days'
   return null
 }

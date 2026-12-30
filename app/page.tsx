@@ -13,6 +13,13 @@ export default function LandingPage() {
   const [signedIn, setSignedIn] = useState(false)
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('code')
+    if (code) {
+      const next = params.get('next') ?? '/dashboard'
+      window.location.replace(`/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent(next)}`)
+      return
+    }
     fetch('/api/me').then((response) => setSignedIn(response.ok)).catch(() => {})
   }, [])
 

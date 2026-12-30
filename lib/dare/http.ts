@@ -23,7 +23,7 @@ export async function currentUser(): Promise<User | null> {
     return user ? applyAdminFlag(user, user.email) : null
   }
 
-  let data: { user: { id: string; email?: string | null } | null }
+  let data: { user: { id: string; email?: string | null; user_metadata?: Record<string, unknown> | null } | null }
   try {
     const { createSupabaseServer } = await import('@/lib/supabase/server')
     const supabase = await createSupabaseServer()
@@ -35,21 +35,20 @@ export async function currentUser(): Promise<User | null> {
   if (!data.user) return null
   const repo = getRepo()
   const existing = await repo.getUser(data.user.id)
+  const { applySignupProfile, blankUser, profileNeedsSave } = await import('./profile')
   const authEmail = data.user.email ?? ''
-  const handle = existing?.handle || authEmail.split('@')[0] || 'friend'
-  const user: User = existing ?? {
+  const base = existing ?? blankUser({ id: data.user.id, email: authEmail, user_metadata: data.user.user_metadata })
+  const user = applySignupProfile(base, {
     id: data.user.id,
-    handle,
-    displayName: handle,
     email: authEmail,
-    avatarUrl: null,
-    country: null,
-    createdAt: new Date().toISOString(),
-    stripeAccountId: null,
-    payoutsEnabled: false,
-    dob: null,
-    ageConfirmed: false,
-    isAdmin: false,
+    user_metadata: data.user.user_metadata ?? null,
+  })
+  if (profileNeedsSave(existing, user)) {
+    try {
+      await repo.upsertUser(user)
+    } catch {
+      // The next authenticated request retries the profile write.
+    }
   }
   return applyAdminFlag({ ...user, email: authEmail || user.email }, authEmail)
 }

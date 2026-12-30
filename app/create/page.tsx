@@ -3,6 +3,8 @@
 import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AuthGuard from '@/app/components/AuthGuard'
+import { welcomePath } from '@/lib/dare/auth-google'
+import { deadlineAtForHours } from '@/lib/dare/deadline'
 
 const TEMPLATES = [
   { key: 'pushups', category: 'fitness', title: '100 push-ups', rules: '100 push-ups in one unbroken set, full body in frame.', framing: 'Full body in frame, one continuous take', proof: 'Live camera proof' },
@@ -69,7 +71,7 @@ function CreateInner() {
   async function publish() {
     setLoading(true)
     setError('')
-    const deadlineAt = new Date(Date.now() + deadlineHours * 60 * 60 * 1000).toISOString()
+    const deadlineAt = deadlineAtForHours(deadlineHours)
     const response = await fetch('/api/dares', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -88,6 +90,10 @@ function CreateInner() {
     })
     const body = await response.json()
     setLoading(false)
+    if (response.status === 403 && String(body.error ?? '').includes('18')) {
+      router.push(welcomePath('/create'))
+      return
+    }
     if (!response.ok) {
       setError(body.error ?? 'Could not create the dare')
       return

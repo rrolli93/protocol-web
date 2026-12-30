@@ -8,7 +8,9 @@ export interface DareEnv {
   DARE_AI_PROVIDER?: string
   DARE_AI_API_KEY?: string
   DARE_AI_API_URL?: string
+  DARE_AI_MODEL?: string
   DARE_AI_ALLOW_FIXTURES?: string
+  GEMINI_API_KEY?: string
   STRIPE_SECRET_KEY?: string
   STRIPE_WEBHOOK_SECRET?: string
   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?: string

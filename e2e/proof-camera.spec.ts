@@ -64,3 +64,41 @@ test('demo Google sign-in returns to the dare invite after the profile step', as
   await expect(page.getByRole('heading', { name: '100 push-ups' })).toBeVisible()
   await expect(page.getByText('The doer never pays.')).toBeVisible()
 })
+
+test('welcome copy works for email-style sessions and returns to a mobile invite', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const invite = `/dare/${DARE_ID}/invite`
+  await page.goto(`/login?next=${encodeURIComponent('/create')}`)
+  await page.getByRole('button', { name: 'Continue with Google' }).click()
+  await page.waitForURL(/\/welcome/)
+  await expect(page.getByText('You are signed in.')).toBeVisible()
+  await expect(page.getByText('Google signed you in.')).toHaveCount(0)
+  await page.getByLabel('Name').fill('mobilefriend')
+  await page.getByLabel('Date of birth').fill('1990-01-01')
+  await page.getByRole('checkbox', { name: 'I confirm I am 18 or older.' }).check()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page).toHaveURL(/\/create/)
+
+  await page.goto(`/welcome?next=${encodeURIComponent(invite)}`)
+  await page.waitForURL(new RegExp(`/dare/${DARE_ID}/invite`))
+  await expect(page.getByRole('heading', { name: '100 push-ups' })).toBeVisible()
+  await expect(page.getByText('The doer never pays.')).toBeVisible()
+})
+
+test('a 24h deadline can be created', async ({ page }) => {
+  const session = await page.request.post('/api/dev/session', { data: { persona: 'funder' } })
+  expect(session.ok()).toBeTruthy()
+  await page.goto('/create')
+  await page.getByRole('button', { name: 'Read 20 pages' }).click()
+  await page.getByRole('button', { name: '24h' }).click()
+  await page.getByRole('button', { name: 'Create dare' }).click()
+  await expect(page).toHaveURL(/\/dare\/.+\/invite/)
+  await expect(page.getByRole('heading', { name: 'Read 20 pages' })).toBeVisible()
+})
+
+test('email sign-up copy asks the user to check their email', async ({ page }) => {
+  await page.goto('/signup')
+  await expect(page.getByRole('heading', { name: 'Start a dare.' })).toBeVisible()
+  await expect(page.getByLabel('Username')).toBeVisible()
+  await expect(page.getByLabel('Date of birth')).toBeVisible()
+})
