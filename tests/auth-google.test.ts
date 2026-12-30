@@ -20,7 +20,7 @@ describe('Google sign-in', () => {
   it('derives a handle and sends a first Google login through the profile step', () => {
     expect(handleFromEmail('Ada.Rolli@gmail.com')).toBe('adarolli')
     expect(handleFromEmail('a@b.co')).toBe('frienda')
-    expect(afterGoogleLogin({ ageConfirmed: false, next: INVITE })).toBe(INVITE)
+    expect(afterGoogleLogin({ ageConfirmed: false, next: INVITE })).toBe(`/welcome?next=${encodeURIComponent(INVITE)}`)
     expect(afterGoogleLogin({ ageConfirmed: false, next: '/create' })).toBe('/welcome?next=%2Fcreate')
     expect(afterGoogleLogin({ ageConfirmed: true, next: INVITE })).toBe(INVITE)
     expect(afterGoogleLogin({ ageConfirmed: true, next: 'https://evil.example' })).toBe('/dashboard')
@@ -45,7 +45,7 @@ describe('Google sign-in', () => {
     }))
     expect(response.status).toBe(200)
     const body = await response.json()
-    expect(body.redirect).toBe(INVITE)
+    expect(body.redirect).toBe(`/welcome?next=${encodeURIComponent(INVITE)}`)
     expect(response.cookies.get('dare_dev_user')?.value).toBe('00000000-0000-4000-8000-000000000004')
 
     const evil = await POST(new Request('http://localhost/api/auth/google', {
@@ -55,6 +55,13 @@ describe('Google sign-in', () => {
     }))
     const evilBody = await evil.json()
     expect(evilBody.redirect).toBe('/welcome?next=%2Fdashboard')
+    const inviteLogin = await POST(new Request('http://localhost/api/auth/google', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ next: INVITE }),
+    }))
+    const inviteBody = await inviteLogin.json()
+    expect(inviteBody.redirect).toBe(`/welcome?next=${encodeURIComponent(INVITE)}`)
 
     delete process.env.DARE_DEV_STORE
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example.supabase.co'

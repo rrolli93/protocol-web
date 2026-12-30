@@ -69,6 +69,10 @@ export interface ValidDareDraft {
 
 const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
+/** Network delay and clock skew between picking 24h and the server receiving the request. */
+export const DEADLINE_GRACE_MS = 5 * 60 * 1000
+/** Extra time added on the client so a 24h pick is still at least 24h when it arrives. */
+export const DEADLINE_CLIENT_BUFFER_MS = 2 * 60 * 1000
 
 export function findBannedTerm(text: string): string | null {
   const cleaned = text.toLowerCase().replace(/child['’]s pose/g, ' ')
@@ -98,7 +102,7 @@ export function validateDeadline(deadlineAt: string, now = new Date()): string |
   const deadline = new Date(deadlineAt)
   if (Number.isNaN(deadline.getTime())) return 'Deadline is not a valid date'
   const delta = deadline.getTime() - now.getTime()
-  if (delta < 24 * HOUR_MS) return 'Deadline must be at least 24 hours away'
+  if (delta < 24 * HOUR_MS - DEADLINE_GRACE_MS) return 'Deadline must be at least 24 hours away'
   if (delta > 30 * DAY_MS) return 'Deadline must be within 30 days'
   return null
 }

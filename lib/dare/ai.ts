@@ -1,4 +1,5 @@
-import { GeminiProofChecker } from './gemini'
+import { isProductionRuntime } from './flags'
+import { GEMINI_DEFAULT_MODEL, GeminiProofChecker } from './gemini'
 import type { AiVerdict } from './types'
 
 export const PASS_CONFIDENCE = 0.85
@@ -168,13 +169,31 @@ export class HttpProofChecker implements ProofChecker {
   }
 }
 
-export function createProofChecker(env: { [key: string]: string | undefined; DARE_AI_PROVIDER?: string; DARE_AI_API_KEY?: string; DARE_AI_API_URL?: string; GEMINI_API_KEY?: string } = process.env): ProofChecker {
-  if (env.DARE_AI_PROVIDER === 'gemini' && (env.GEMINI_API_KEY || env.DARE_AI_API_KEY)) {
-    return new GeminiProofChecker(env.GEMINI_API_KEY || env.DARE_AI_API_KEY || '')
+export class UnconfiguredProofChecker implements ProofChecker {
+  readonly id = 'unconfigured'
+
+  async check(): Promise<unknown> {
+    return {
+      verdict: 'unsure',
+      confidence: 0,
+      rep_count: null,
+      cut_detected: false,
+      concerns: ['proof checker is not configured'],
+      rationale: 'No Gemini or HTTP proof checker is configured, so a person will review this clip.',
+      code_word_heard: false,
+    }
+  }
+}
+
+export function createProofChecker(env: { [key: string]: string | undefined; DARE_AI_PROVIDER?: string; DARE_AI_API_KEY?: string; DARE_AI_API_URL?: string; GEMINI_API_KEY?: string; GEMINI_MODEL?: string; NODE_ENV?: string; VERCEL_ENV?: string } = process.env): ProofChecker {
+  const geminiKey = env.GEMINI_API_KEY || (env.DARE_AI_PROVIDER === 'gemini' ? env.DARE_AI_API_KEY : undefined)
+  if (geminiKey && env.DARE_AI_PROVIDER !== 'http' && env.DARE_AI_PROVIDER !== 'mock') {
+    return new GeminiProofChecker(geminiKey, fetch, env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL)
   }
   if (env.DARE_AI_PROVIDER === 'http' && env.DARE_AI_API_KEY && env.DARE_AI_API_URL) {
     return new HttpProofChecker(env.DARE_AI_API_URL, env.DARE_AI_API_KEY)
   }
+  if (isProductionRuntime(env)) return new UnconfiguredProofChecker()
   return new MockProofChecker()
 }
 

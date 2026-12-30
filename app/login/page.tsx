@@ -6,7 +6,9 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import GoogleButton from '@/app/components/GoogleButton'
 import Wordmark from '@/app/components/Wordmark'
-import { safeNextPath } from '@/lib/dare/auth-google'
+import { safeNextPath, welcomePath } from '@/lib/dare/auth-google'
+import { flushPendingProfile } from '@/lib/dare/pending-profile'
+import { profileIncomplete } from '@/lib/dare/profile'
 
 function inviteBounty(next: string) {
   return next.includes('/dare/') && next.includes('/invite')
@@ -21,6 +23,20 @@ function LoginForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [notice, setNotice] = useState('')
+  const confirmError = params.get('error') === 'confirm'
+
+  async function continueAfterSignIn() {
+    await flushPendingProfile().catch(() => false)
+    const me = await fetch('/api/me')
+    if (me.ok) {
+      const body = await me.json()
+      if (profileIncomplete(body.user ?? {})) {
+        router.push(welcomePath(next))
+        return
+      }
+    }
+    router.push(next)
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -36,7 +52,7 @@ function LoginForm() {
       return
     }
 
-    router.push(next)
+    await continueAfterSignIn()
   }
 
   return (
@@ -59,6 +75,7 @@ function LoginForm() {
             <input id="login-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="Your password" className="dare-input" />
           </div>
           {notice && <p className="text-sm dare-ok" role="status">{notice}</p>}
+          {confirmError && <p className="text-sm dare-error" role="alert">The confirmation link did not sign you in. Request a new email or sign in if you already confirmed.</p>}
           {error && <p className="text-sm dare-error" role="alert">{error}</p>}
           <button type="submit" disabled={loading} className="dare-btn w-full">{loading ? 'Signing in...' : 'Sign in'}</button>
           <button

@@ -12,14 +12,14 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const { id } = await params
   let title = 'A dare'
   let result = 'LIVE'
-  let amount = 'Open bounty'
+  let amount = 'Free'
   try {
     const repo = getRepo()
     const dare = await repo.getDare(id)
     if (dare) {
       title = dare.title
       const bounty = await repo.sumCaptured(dare.id)
-      amount = bounty > 0 ? formatChf(bounty) : 'Open bounty'
+      amount = bounty > 0 ? formatChf(bounty) : 'Free'
       result = dare.status === 'paid_out' || dare.status === 'completed' ? 'VERIFIED' : dare.status === 'refunded' ? 'REFUNDED' : dare.status === 'failed' ? 'MISSED' : 'LIVE'
     }
   } catch {
